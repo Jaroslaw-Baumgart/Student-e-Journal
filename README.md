@@ -2,7 +2,7 @@
 
 A school journal for managing schools, users, subjects and grades. The current version uses Express, EJS, Sequelize and MySQL.
 
-The project is planned for a refactor to Angular and TypeScript. The new version is not yet implemented.
+The original application is in `legacy/`. The project is planned for a refactor to Angular and TypeScript. The new version is not yet implemented.
 
 ## Refactor plan
 
@@ -28,10 +28,11 @@ The existing application renders EJS views on the server and uses Passport and s
 These setup instructions have not been recently verified.
 
 1. Install Node.js and run a local MySQL server.
-2. Create an empty database named `schoolacl`. The configuration in [utility/db.js](utility/db.js) connects to `localhost` as `root` with an empty password. Adjust it for your local setup if necessary, and do not commit credentials.
-3. From the project root, install dependencies and start the server:
+2. Create an empty database named `schoolacl`. The configuration in [legacy/utility/db.js](legacy/utility/db.js) connects to `localhost` as `root` with an empty password. Adjust it for your local setup if necessary, and do not commit credentials.
+3. From the project root, enter the legacy directory, install dependencies and start the server:
 
    ```bash
+   cd legacy
    npm install
    npm start
    ```
@@ -44,10 +45,10 @@ The current `npm test` script is a placeholder; it does not run a test suite.
 
 ## Project layout
 
-- `server.js` — Express routes and server startup.
-- `controllers/` and `models/` — application logic and Sequelize models.
-- `utility/` — database, authentication and permissions code.
-- `views/` and `public/` — EJS templates and static assets.
+- `legacy/server.js` — Express routes and server startup.
+- `legacy/controllers/` and `legacy/models/` — application logic and Sequelize models.
+- `legacy/utility/` — database, authentication and permissions code.
+- `legacy/views/` and `legacy/public/` — EJS templates and static assets.
 - `screenshots/` — screenshots of the original application.
 
 ## Author
