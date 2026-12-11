@@ -1,4 +1,5 @@
 import express from "express";
+import "./database/models/associations";
 
 const app = express();
 
