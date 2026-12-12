@@ -1,0 +1,17 @@
+<h1>Logowanie</h1>
+
+<form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+  <label for="email">E-mail</label>
+  <input id="email" type="email" formControlName="email" />
+
+  <label for="password">Hasło</label>
+  <input id="password" type="password" formControlName="password" />
+
+  <button type="submit">Zaloguj</button>
+</form>
+
+@if (currentUser(); as user) {
+  <p>Zalogowano jako: {{ user.name }} {{ user.surname }}</p>
+  <p>Rola: {{ user.role }}</p>
+  <button type="button" (click)="logout()">Wyloguj</button>
+}
