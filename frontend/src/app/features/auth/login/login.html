@@ -1,17 +1,21 @@
-<h1>Logowanie</h1>
-
-<form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-  <label for="email">E-mail</label>
-  <input id="email" type="email" formControlName="email" />
-
-  <label for="password">Hasło</label>
-  <input id="password" type="password" formControlName="password" />
-
-  <button type="submit">Zaloguj</button>
-</form>
-
-@if (currentUser(); as user) {
-  <p>Zalogowano jako: {{ user.name }} {{ user.surname }}</p>
-  <p>Rola: {{ user.role }}</p>
-  <button type="button" (click)="logout()">Wyloguj</button>
-}
+﻿<main class="login-page">
+  <section class="login-card" aria-labelledby="login-title">
+    <span class="brand">STUDENT E-JOURNAL</span>
+    @if (currentUser(); as user) {
+      <h1 id="login-title">Cześć, {{ user.name }}!</h1>
+      <p class="description">Zalogowano jako {{ user.name }} {{ user.surname }}.</p>
+      <p class="role">Rola: {{ user.role }}</p>
+      <button type="button" (click)="logout()">Wyloguj</button>
+    } @else {
+      <h1 id="login-title">Witaj ponownie</h1>
+      <p class="description">Zaloguj się, aby przejść do swojego dziennika.</p>
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <label for="email">E-mail</label>
+        <input id="email" type="email" formControlName="email" autocomplete="username" />
+        <label for="password">Hasło</label>
+        <input id="password" type="password" formControlName="password" autocomplete="current-password" />
+        <button type="submit">Zaloguj się</button>
+      </form>
+    }
+  </section>
+</main>

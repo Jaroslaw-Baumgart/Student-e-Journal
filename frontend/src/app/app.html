@@ -1,12 +1,1 @@
-<main class="main">
-  <h1>{{ title() }}</h1>
-  <button type="button" (click)="checkHealth()">Sprawdź backend</button>
-  <p>Status backendu: {{ status() }}</p>
-  
-  <button type="button" (click)="loadStudent()">Pokaż ucznia</button>
-  @if (demoStudent(); as student) {
-    <p>Uczeń: {{ student.name }} {{ student.surname }}</p>
-    <p>Klasa: {{ student.schoolClass?.name ?? 'Brak klasy' }}</p>
-  }
-</main>
 <router-outlet />

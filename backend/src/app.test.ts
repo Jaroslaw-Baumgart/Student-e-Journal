@@ -14,45 +14,6 @@ describe("GET /health", () => {
   });
 });
 
-describe("GET /demo/student", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it("zwraca dane ucznia i jego klasy", async () => {
-    const student = {
-      id: 1,
-      name: "Jan",
-      surname: "Kowalski",
-      schoolClass: { id: 1, name: "2A" },
-    };
-
-    const findOne = vi
-      .spyOn(User, "findOne")
-      .mockResolvedValue(student as unknown as User);
-
-    const response = await request(app).get("/demo/student");
-
-    expect(response.status).toBe(200);
-    expect(response.body).toEqual(student);
-
-    expect(findOne).toHaveBeenCalledWith(
-      expect.objectContaining({
-        attributes: ["id", "name", "surname"],
-      }),
-    );
-  });
-
-  it("zwraca 404, gdy uczeń nie istnieje", async () => {
-    vi.spyOn(User, "findOne").mockResolvedValue(null);
-
-    const response = await request(app).get("/demo/student");
-
-    expect(response.status).toBe(404);
-    expect(response.body).toEqual({ message: "Nie znaleziono ucznia" });
-  });
-});
-
 describe("POST /auth/login", () => {
   afterEach(() => {
     vi.restoreAllMocks();

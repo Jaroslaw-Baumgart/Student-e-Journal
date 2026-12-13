@@ -1,7 +1,6 @@
 import express from "express";
 import "./database/models/associations";
 import User from "./database/models/user";
-import SchoolClass from "./database/models/school-class";
 import bcrypt from "bcrypt";
 import "dotenv/config";
 import session from "express-session";
@@ -31,31 +30,6 @@ app.use(
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
-});
-
-app.get("/demo/student", async (_req, res) => {
-  try {
-    const student = await User.findOne({
-      where: { email: "uczen@example.com" },
-      attributes: ["id", "name", "surname"],
-      include: [
-        {
-          model: SchoolClass,
-          as: "schoolClass",
-          attributes: ["id", "name"],
-        },
-      ],
-    });
-
-    if (!student) {
-      return res.status(404).json({ message: "Nie znaleziono ucznia" });
-    }
-
-    return res.json(student);
-  } catch (error) {
-    console.error("Nie udało się pobrać ucznia:", error);
-    return res.status(500).json({ message: "Błąd serwera" });
-  }
 });
 
 app.post("/auth/login", async (req, res) => {
