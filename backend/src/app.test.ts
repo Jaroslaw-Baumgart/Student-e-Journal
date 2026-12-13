@@ -21,6 +21,7 @@ describe("POST /auth/login", () => {
 
   it("potwierdza poprawny e-mail i hasło", async () => {
     const user = {
+      id: 1,
       email: "uczen@example.com",
       password_hash: "przykladowy-hash",
     } as User;
@@ -75,6 +76,16 @@ describe("POST /auth/login", () => {
 
     expect(response.status).toBe(400);
   });
+
+  it("odrzuca dane niewłaściwego typu bez szukania użytkownika", async () => {
+    const findOne = vi.spyOn(User, "findOne");
+    const response = await request(app)
+      .post("/auth/login")
+      .send({ email: { test: "x" }, password: "Demo123!" });
+
+    expect(response.status).toBe(400);
+    expect(findOne).not.toHaveBeenCalled();
+  });
 });
 
 describe("GET /auth/me", () => {
@@ -117,6 +128,8 @@ describe("GET /auth/me", () => {
 
     expect(login.status).toBe(200);
     expect(login.headers["set-cookie"]).toBeDefined();
+    expect(String(login.headers["set-cookie"])).toMatch(/httponly/i);
+    expect(String(login.headers["set-cookie"])).toMatch(/samesite=lax/i);
 
     const response = await agent.get("/auth/me");
 

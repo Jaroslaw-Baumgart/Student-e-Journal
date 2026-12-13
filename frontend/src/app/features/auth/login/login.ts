@@ -1,6 +1,7 @@
 import { Component, inject, signal, type OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Auth, type CurrentUser } from '../../../core/auth';
+import { Auth } from '../../../core/auth';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -9,23 +10,18 @@ import { Auth, type CurrentUser } from '../../../core/auth';
   templateUrl: './login.html',
 })
 export class Login implements OnInit {
-  protected readonly currentUser = signal<CurrentUser | null>(null);
+  protected readonly loginError = signal<string | null>(null);
+
   private loadCurrentUser() {
     this.auth.getCurrentUser().subscribe({
-      next: (user) => this.currentUser.set(user),
-      error: () => this.currentUser.set(null),
+      next: () => this.router.navigate(['/dashboard']),
+      error: () => {},
     });
   }
   ngOnInit() {
     this.loadCurrentUser();
   }
 
-  logout() {
-    this.auth.logout().subscribe({
-      next: () => this.currentUser.set(null),
-      error: (error) => console.error('Błąd wylogowania:', error),
-    });
-  }
   protected readonly loginForm = new FormGroup({
     email: new FormControl('', {
       nonNullable: true,
@@ -38,8 +34,12 @@ export class Login implements OnInit {
   });
 
   private readonly auth = inject(Auth);
+  private readonly router = inject(Router);
+
   onSubmit() {
+    this.loginError.set(null);
     if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
       return;
     }
     const form = this.loginForm.getRawValue();
@@ -52,7 +52,13 @@ export class Login implements OnInit {
         this.loadCurrentUser();
       },
       error: (error) => {
-        console.error('Błąd logowania:', error);
+        if (error.status === 401) {
+          this.loginError.set('Nieprawidłowy e-mail lub hasło');
+          console.error('Nieprawidłowy e-mail lub hasło');
+        } else {
+          this.loginError.set('Błąd logowania');
+          console.error('Błąd logowania:', error);
+        }
       },
     });
   }
