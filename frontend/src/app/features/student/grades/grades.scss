@@ -64,6 +64,7 @@ h1 {
 }
 .grade-details dl {
   display: grid;
+  grid-template-columns: 1fr;
   gap: 18px;
   margin: 0;
 }
@@ -169,13 +170,25 @@ tbody th {
   color: #b42318;
 }
 
+@media (max-width: 1100px) {
+  .grades-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .grade-details dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 700px) {
   .grades-page {
     padding: 20px;
   }
   .grades-layout {
-    grid-template-columns: 1fr;
     padding: 36px 12px 12px;
+  }
+  .grade-details dl {
+    grid-template-columns: 1fr;
   }
   th,
   td {
