@@ -59,6 +59,6 @@ describe('Login', () => {
     view.fill(view.password, 'Demo123!');
     view.submit();
     expect(auth.login).toHaveBeenCalledWith('uczen@example.com', 'Demo123!');
-    expect(router.navigate).toHaveBeenCalledWith(['/dashboard']);
+    expect(router.navigate).toHaveBeenCalledWith(['/student']);
   });
 });

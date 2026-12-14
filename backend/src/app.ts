@@ -4,6 +4,9 @@ import User from "./database/models/user";
 import bcrypt from "bcrypt";
 import "dotenv/config";
 import session from "express-session";
+import ClassSubject from "./database/models/class-subject";
+import Subject from "./database/models/subject";
+import Grade from "./database/models/grade";
 
 const app = express();
 
@@ -107,6 +110,102 @@ app.get("/auth/me", async (req, res) => {
     return res.json(user);
   } catch (error) {
     console.error("Nie udało się pobrać użytkownika:", error);
+    return res.status(500).json({ message: "Błąd serwera" });
+  }
+});
+
+app.get("/api/student/grades", async (req, res) => {
+  if (!req.session.userId) {
+    return res.status(401).json({ message: "Brak sesji" });
+  }
+
+  try {
+    const user = await User.findByPk(req.session.userId);
+
+    if (!user) {
+      return res.status(401).json({ message: "Nie znaleziono użytkownika" });
+    }
+
+    if (user.role !== "student") {
+      return res.status(403).json({ message: "Brak dostępu" });
+    }
+
+    if (user.class_id === null) {
+      return res.status(500).json({ message: "Nie przypisano klasy uczniowi" });
+    }
+
+    const classSubjects = await ClassSubject.findAll({
+      where: { class_id: user.class_id },
+      include: [
+        {
+          model: Subject,
+          as: "subject",
+          attributes: ["id", "name"],
+        },
+        {
+          model: Grade,
+          as: "grades",
+          where: { student_id: user.id },
+          required: false,
+          attributes: ["id", "value", "date", "description"],
+          include: [
+            {
+              model: User,
+              as: "author",
+              attributes: ["id", "name", "surname"],
+            },
+          ],
+        },
+      ],
+    });
+
+    const result = classSubjects.map((classSubject) => {
+      const grades = classSubject.grades;
+
+      if (typeof grades === "undefined") {
+        throw new Error("Nie dołączono relacji grades");
+      }
+
+      if (!classSubject.subject) {
+        throw new Error("Nie znaleziono przedmiotu dla klasy ucznia");
+      }
+
+      const average =
+        grades.length > 0
+          ? grades.reduce((sum, grade) => sum + grade.value, 0) / grades.length
+          : null;
+
+      const formattedGrades = grades.map((grade) => {
+        if (!grade.author) {
+          throw new Error("Nie dołączono relacji author dla oceny");
+        }
+
+        return {
+          id: grade.id,
+          value: grade.value,
+          date: grade.date,
+          description: grade.description,
+          author: {
+            id: grade.author.id,
+            name: grade.author.name,
+            surname: grade.author.surname,
+          },
+        };
+      });
+
+      return {
+        subject: {
+          id: classSubject.subject.id,
+          name: classSubject.subject.name,
+        },
+        average,
+        grades: formattedGrades,
+      };
+    });
+
+    return res.json(result);
+  } catch (error) {
+    console.error("Nie udało się pobrać ocen:", error);
     return res.status(500).json({ message: "Błąd serwera" });
   }
 });

@@ -1,9 +1,19 @@
 import { Routes } from '@angular/router';
 import { Login } from './features/auth/login/login';
+import { StudentLayout } from './features/student/layout/student-layout';
 import { Dashboard } from './features/student/dashboard/dashboard';
+import { Grades } from './features/student/grades/grades';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: Login },
-  { path: 'dashboard', component: Dashboard },
+  { path: 'dashboard', redirectTo: 'student', pathMatch: 'full' },
+  {
+    path: 'student',
+    component: StudentLayout,
+    children: [
+      { path: '', component: Dashboard },
+      { path: 'grades', component: Grades },
+    ],
+  },
 ];

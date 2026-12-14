@@ -1,0 +1,53 @@
+<main class="grades-page">
+  @let gradesState = state();
+  @if (gradesState.status === 'loading') {
+    <p class="state-message" role="status">Ładowanie ocen...</p>
+  } @else if (gradesState.status === 'error') {
+    <p class="state-message state-error" role="alert">Nie udało się pobrać ocen. Spróbuj ponownie później.</p>
+  } @else {
+    <div class="grades-layout">
+    <h1>Oceny</h1>
+    <section class="grades-card" aria-label="Oceny według przedmiotu">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Przedmiot</th>
+              <th scope="col">Oceny</th>
+              <th scope="col" class="average-column">Średnia</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of gradesState.subjects; track item.subject.id) {
+              <tr>
+                <th scope="row">{{ item.subject.name }}</th>
+                <td>
+                  <div class="grade-list">
+                    @for (grade of item.grades; track grade.id) {
+                      <span class="grade-badge">{{ grade.value }}</span>
+                    } @empty {
+                      <span class="empty-grades">Brak ocen</span>
+                    }
+                  </div>
+                </td>
+                <td class="average-column"><span class="average">{{ item.average ?? '—' }}</span></td>
+              </tr>
+            } @empty {
+              <tr><td class="empty-table" colspan="3">Nie znaleziono przedmiotów.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <aside class="grade-details" aria-labelledby="grade-details-title">
+      <h2 id="grade-details-title">Szczegóły oceny</h2>
+      <p class="details-hint">Podgląd szczegółów w przygotowaniu.</p>
+      <dl>
+        <div><dt>Autor</dt><dd>—</dd></div>
+        <div><dt>Data</dt><dd>—</dd></div>
+        <div><dt>Opis</dt><dd>—</dd></div>
+      </dl>
+    </aside>
+    </div>
+  }
+</main>

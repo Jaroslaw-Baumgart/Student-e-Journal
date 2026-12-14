@@ -3,8 +3,10 @@ import {
   type InferAttributes,
   type InferCreationAttributes,
   type CreationOptional,
+  type NonAttribute,
 } from "sequelize";
 import { DataTypes, literal } from "sequelize";
+import type User from "./user";
 import sequelize from "../sequelize";
 
 class Grade extends Model<
@@ -18,6 +20,7 @@ class Grade extends Model<
   declare value: number;
   declare description: string | null;
   declare date: CreationOptional<Date>;
+  declare author?: NonAttribute<User | null>;
 }
 
 Grade.init(

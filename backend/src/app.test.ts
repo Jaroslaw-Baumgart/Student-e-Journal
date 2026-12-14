@@ -4,6 +4,8 @@ import app from "./app";
 import { afterEach, vi } from "vitest";
 import User from "./database/models/user";
 import bcrypt from "bcrypt";
+import ClassSubject from "./database/models/class-subject";
+import Grade from "./database/models/grade";
 
 describe("GET /health", () => {
   it("zwraca status 200 i informację o działaniu backendu", async () => {
@@ -172,5 +174,138 @@ describe("POST /auth/logout", () => {
 
     const me = await agent.get("/auth/me");
     expect(me.status).toBe(401);
+  });
+});
+
+describe("GET /api/student/grades", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("odrzuca żądanie bez sesji", async () => {
+    const response = await request(app).get("/api/student/grades");
+
+    expect(response.status).toBe(401);
+  });
+
+  it("odrzuca zalogowanego nauczyciela", async () => {
+    vi.spyOn(User, "findOne").mockResolvedValue({
+      id: 2,
+      password_hash: "hash",
+    } as User);
+
+    vi.spyOn(bcrypt, "compare").mockImplementation(async () => true);
+
+    vi.spyOn(User, "findByPk").mockResolvedValue({
+      id: 2,
+      role: "teacher",
+      class_id: null,
+    } as User);
+
+    const agent = request.agent(app);
+
+    const login = await agent
+      .post("/auth/login")
+      .send({ email: "nauczyciel@example.com", password: "Demo123!" });
+
+    expect(login.status).toBe(200);
+
+    const response = await agent.get("/api/student/grades");
+
+    expect(response.status).toBe(403);
+  });
+
+  it("zwraca własne oceny oraz przedmiot bez ocen", async () => {
+    vi.spyOn(User, "findOne").mockResolvedValue({
+      id: 1,
+      password_hash: "hash",
+    } as User);
+
+    vi.spyOn(bcrypt, "compare").mockImplementation(async () => true);
+
+    vi.spyOn(User, "findByPk").mockResolvedValue({
+      id: 1,
+      role: "student",
+      class_id: 7,
+    } as User);
+
+    const findAll = vi.spyOn(ClassSubject, "findAll").mockResolvedValue([
+      {
+        subject: { id: 1, name: "Matematyka" },
+        grades: [
+          {
+            id: 10,
+            value: 5,
+            date: new Date("2026-12-10T09:00:00.000Z"),
+            description: "Sprawdzian",
+            author: { id: 3, name: "Anna", surname: "Nowak" },
+          },
+          {
+            id: 11,
+            value: 4,
+            date: new Date("2026-12-12T10:00:00.000Z"),
+            description: null,
+            author: { id: 3, name: "Anna", surname: "Nowak" },
+          },
+        ],
+      },
+      {
+        subject: { id: 2, name: "Informatyka" },
+        grades: [],
+      },
+    ] as unknown as ClassSubject[]);
+
+    const agent = request.agent(app);
+
+    const login = await agent
+      .post("/auth/login")
+      .send({ email: "uczen@example.com", password: "Demo123!" });
+
+    expect(login.status).toBe(200);
+
+    const response = await agent.get("/api/student/grades");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([
+      {
+        subject: { id: 1, name: "Matematyka" },
+        average: 4.5,
+        grades: [
+          {
+            id: 10,
+            value: 5,
+            date: "2026-12-10T09:00:00.000Z",
+            description: "Sprawdzian",
+            author: { id: 3, name: "Anna", surname: "Nowak" },
+          },
+          {
+            id: 11,
+            value: 4,
+            date: "2026-12-12T10:00:00.000Z",
+            description: null,
+            author: { id: 3, name: "Anna", surname: "Nowak" },
+          },
+        ],
+      },
+      {
+        subject: { id: 2, name: "Informatyka" },
+        average: null,
+        grades: [],
+      },
+    ]);
+
+    expect(findAll).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { class_id: 7 },
+        include: expect.arrayContaining([
+          expect.objectContaining({
+            model: Grade,
+            as: "grades",
+            where: { student_id: 1 },
+            required: false,
+          }),
+        ]),
+      }),
+    );
   });
 });
