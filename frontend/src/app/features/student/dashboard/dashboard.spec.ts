@@ -5,10 +5,12 @@ import { of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { GradesApi, type Grade, type SubjectGrades } from '../grades/grades-api';
 import { StudentLayout } from '../layout/student-layout';
+import { TimetableApi, type TimetableEntry } from '../timetable/timetable-api';
 import { Dashboard } from './dashboard';
 
 describe('Dashboard', () => {
   let api: { getGrades: ReturnType<typeof vi.fn> };
+  let timetableApi: { getTimetable: ReturnType<typeof vi.fn> };
 
   const grade = (id: number, value: number, day: number): Grade => ({
     id,
@@ -20,11 +22,13 @@ describe('Dashboard', () => {
 
   beforeEach(() => {
     api = { getGrades: vi.fn().mockReturnValue(of([])) };
+    timetableApi = { getTimetable: vi.fn().mockReturnValue(of([])) };
     TestBed.configureTestingModule({
       imports: [Dashboard],
       providers: [
         provideRouter([]),
         { provide: GradesApi, useValue: api },
+        { provide: TimetableApi, useValue: timetableApi },
         {
           provide: StudentLayout,
           useValue: { state: signal({ status: 'ready', user: { name: 'Jan' } }) },
@@ -90,6 +94,75 @@ describe('Dashboard', () => {
       const element = fixture.nativeElement as HTMLElement;
       expect(element.textContent).toContain('Nie udało się pobrać ocen.');
       expect(element.textContent).not.toContain('Brak ocen.');
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it('pokazuje tylko dzisiejsze lekcje w kolejności numerów', () => {
+    const day = vi.spyOn(Date.prototype, 'getDay').mockReturnValue(2);
+    const teacher = { name: 'Anna', surname: 'Nowak' };
+    const lessons: TimetableEntry[] = [
+      { id: 2, dayOfWeek: 2, lessonNumber: 2, time: null, subject: 'Fizyka', teacher },
+      { id: 3, dayOfWeek: 3, lessonNumber: 1, time: null, subject: 'Historia', teacher },
+      { id: 1, dayOfWeek: 2, lessonNumber: 1, time: { start: '07:05', end: '07:50' }, subject: 'Matematyka', teacher },
+    ];
+    timetableApi.getTimetable.mockReturnValue(of(lessons));
+    try {
+      const fixture = TestBed.createComponent(Dashboard);
+      fixture.detectChanges();
+      const card = (fixture.nativeElement as HTMLElement).querySelector('section.card')!;
+      const rows = card.querySelectorAll('.overview-row');
+      expect(Array.from(rows, (row) => row.querySelector('strong')?.textContent?.trim())).toEqual(['Matematyka', 'Fizyka']);
+      expect(rows[0].textContent).toContain('07:05');
+      expect(rows[0].textContent).toContain('07:50');
+      expect(rows[1].textContent).toContain('Lekcja 2');
+      expect(card.textContent).not.toContain('Historia');
+      expect(lessons.map((item) => item.id)).toEqual([2, 3, 1]);
+    } finally {
+      day.mockRestore();
+    }
+  });
+
+  it('wyświetla brak lekcji, gdy plan nie zawiera dzisiejszych zajęć', () => {
+    const day = vi.spyOn(Date.prototype, 'getDay').mockReturnValue(0);
+    try {
+      const fixture = TestBed.createComponent(Dashboard);
+      fixture.detectChanges();
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain('Brak lekcji na dzisiaj.');
+    } finally {
+      day.mockRestore();
+    }
+  });
+
+  it('rozpoznaje niedzielę jako dzień 7 w planie', () => {
+    const day = vi.spyOn(Date.prototype, 'getDay').mockReturnValue(0);
+    timetableApi.getTimetable.mockReturnValue(of([{
+      id: 1, dayOfWeek: 7, lessonNumber: 1, time: null, subject: 'Niedzielne zajęcia',
+      teacher: { name: 'Anna', surname: 'Nowak' },
+    }]));
+    try {
+      const fixture = TestBed.createComponent(Dashboard);
+      fixture.detectChanges();
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain('Niedzielne zajęcia');
+    } finally {
+      day.mockRestore();
+    }
+  });
+
+  it('pokazuje ładowanie planu, a po błędzie wyświetla komunikat', () => {
+    const response = new Subject<TimetableEntry[]>();
+    timetableApi.getTimetable.mockReturnValue(response.asObservable());
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const fixture = TestBed.createComponent(Dashboard);
+      fixture.detectChanges();
+      const element = fixture.nativeElement as HTMLElement;
+      expect(element.textContent).toContain('Ładowanie planu...');
+      response.error(new Error('Błąd połączenia'));
+      fixture.detectChanges();
+      expect(element.textContent).toContain('Nie udało się pobrać planu.');
+      expect(element.textContent).not.toContain('Brak lekcji na dzisiaj.');
     } finally {
       log.mockRestore();
     }

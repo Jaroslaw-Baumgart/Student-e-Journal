@@ -3,6 +3,7 @@ import { Login } from './features/auth/login/login';
 import { StudentLayout } from './features/student/layout/student-layout';
 import { Dashboard } from './features/student/dashboard/dashboard';
 import { Grades } from './features/student/grades/grades';
+import { Timetable } from './features/student/timetable/timetable';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -14,6 +15,7 @@ export const routes: Routes = [
     children: [
       { path: '', component: Dashboard },
       { path: 'grades', component: Grades },
+      { path: 'timetable', component: Timetable },
     ],
   },
 ];

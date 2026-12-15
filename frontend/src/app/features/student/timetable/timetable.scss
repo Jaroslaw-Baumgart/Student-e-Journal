@@ -1,0 +1,110 @@
+:host {
+  display: block;
+  color: #162849;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+.timetable-page {
+  padding: 24px;
+}
+
+.timetable-layout {
+  position: relative;
+  margin-top: 16px;
+  padding: 40px 16px 16px;
+  border: 1px solid #d5deed;
+  border-radius: 20px;
+  background: #f8faff;
+}
+
+h1 {
+  position: absolute;
+  top: 0;
+  left: 24px;
+  transform: translateY(-50%);
+  margin: 0;
+  padding: 0 10px;
+  background: #f4f6fb;
+  font-family: 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  font-size: 2rem;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.timetable-card {
+  overflow-x: auto;
+  border: 1px solid #c5d1e5;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgb(34 57 104 / 7%);
+}
+
+table {
+  width: 100%;
+  min-width: 720px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+thead {
+  background: #edf2fb;
+}
+
+thead th {
+  color: #405b87;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+th, td {
+  padding: 16px 20px;
+}
+
+th:first-child {
+  width: 145px;
+  white-space: nowrap;
+}
+
+tr > * + * {
+  border-left: 1px solid #e1e7f2;
+}
+
+thead tr > * + * {
+  border-left: 2px solid #b9c9e2;
+}
+
+tbody tr > :nth-child(2) {
+  border-left: 2px solid #b9c9e2;
+}
+
+tbody tr {
+  border-top: 1px solid #dfe6f1;
+}
+
+tbody tr:first-child {
+  border-top: 2px solid #b9c9e2;
+}
+
+tbody tr:nth-child(even) {
+  background: #f7f8fc;
+}
+
+tbody th {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .timetable-page {
+    padding: 20px;
+  }
+
+  .timetable-layout {
+    padding: 36px 12px 12px;
+  }
+}

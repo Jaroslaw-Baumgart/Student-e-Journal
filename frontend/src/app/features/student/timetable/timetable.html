@@ -1,0 +1,41 @@
+@let timetableState = state();
+
+@if (timetableState.status === 'loading') {
+  <p>Ładowanie planu...</p>
+} @else if (timetableState.status === 'error') {
+  <p>Nie udało się pobrać planu.</p>
+} @else {
+  <main class="timetable-page">
+    <section class="timetable-layout" aria-labelledby="timetable-title">
+      <h1 id="timetable-title">Plan lekcji</h1>
+      <div class="timetable-card">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Godzina</th>
+        @for (day of days; track day.number) {
+          <th scope="col">{{ day.name }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (lessonNumber of lessonNumbers; track lessonNumber) {
+        <tr>
+          <th scope="row">
+            @if (getLessonTime(lessonNumber); as time) {
+              {{ time.start }}–{{ time.end }}
+            } @else {
+              —
+            }
+          </th>
+          @for (day of days; track day.number) {
+            <td>{{ getLesson(day.number, lessonNumber)?.subject }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+      </div>
+    </section>
+  </main>
+}

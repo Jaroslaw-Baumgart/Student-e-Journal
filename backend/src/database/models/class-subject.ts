@@ -9,6 +9,8 @@ import { DataTypes } from "sequelize";
 import sequelize from "../sequelize";
 import type Subject from "./subject";
 import type Grade from "./grade";
+import type User from "./user";
+import type SchoolClass from "./school-class"; 
 
 class ClassSubject extends Model<
   InferAttributes<ClassSubject>,
@@ -20,6 +22,8 @@ class ClassSubject extends Model<
   declare teacher_id: number;
   declare subject?: NonAttribute<Subject | null>;
   declare grades?: NonAttribute<Grade[]>;
+  declare teacher?: NonAttribute<User | null>;
+  declare schoolClass?: NonAttribute<SchoolClass | null>;
 }
 
 ClassSubject.init(

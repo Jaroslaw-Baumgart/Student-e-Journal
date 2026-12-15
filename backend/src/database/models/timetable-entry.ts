@@ -3,9 +3,11 @@ import {
   type InferAttributes,
   type InferCreationAttributes,
   type CreationOptional,
+  type NonAttribute,
 } from "sequelize";
 import { DataTypes } from "sequelize";
 import sequelize from "../sequelize";
+import type ClassSubject from "./class-subject";
 
 class TimetableEntry extends Model<
   InferAttributes<TimetableEntry>,
@@ -15,6 +17,7 @@ class TimetableEntry extends Model<
   declare class_subject_id: number;
   declare day_of_week: number;
   declare lesson_number: number;
+  declare classSubject?: NonAttribute<ClassSubject | null>;
 }
 
 TimetableEntry.init(

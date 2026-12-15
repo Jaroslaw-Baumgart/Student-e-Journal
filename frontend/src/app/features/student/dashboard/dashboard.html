@@ -5,9 +5,30 @@
     <div class="cards">
       <section class="card">
         <h2>Dzisiejsze lekcje</h2>
-        <p class="example-label">Przykładowe dane</p>
-        <div class="overview-row"><strong>Matematyka</strong><span>08:00</span></div>
-        <div class="overview-row"><strong>Język polski</strong><span>08:55</span></div>
+
+        @let timetableState = timetable();
+
+        @if (timetableState.status === 'loading') {
+          <p>Ładowanie planu...</p>
+        } @else if (timetableState.status === 'error') {
+          <p>Nie udało się pobrać planu.</p>
+        } @else {
+          @for (lesson of todayLessons(); track lesson.id) {
+            <div class="overview-row">
+              <strong>{{ lesson.subject }}</strong>
+
+              <span>
+                @if (lesson.time; as time) {
+                  {{ time.start }}–{{ time.end }}
+                } @else {
+                  Lekcja {{ lesson.lessonNumber }}
+                }
+              </span>
+            </div>
+          } @empty {
+            <p>Brak lekcji na dzisiaj.</p>
+          }
+        }
       </section>
 
       <a class="card recent-grades-card" routerLink="/student/grades">

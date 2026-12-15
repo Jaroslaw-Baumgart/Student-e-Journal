@@ -1,13 +1,13 @@
 import { Component, inject, signal, type OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { GradesApi, type Grade, type SubjectGrades } from './grades-api';
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 
 type GradesState =
   { status: 'loading' } | { status: 'ready'; subjects: SubjectGrades[] } | { status: 'error' };
 
 @Component({
-  imports: [DatePipe],
+  imports: [DatePipe, DecimalPipe],
   selector: 'app-grades',
   styleUrl: './grades.scss',
   templateUrl: './grades.html',

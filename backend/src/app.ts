@@ -7,6 +7,9 @@ import session from "express-session";
 import ClassSubject from "./database/models/class-subject";
 import Subject from "./database/models/subject";
 import Grade from "./database/models/grade";
+import TimetableEntry from "./database/models/timetable-entry";
+import { LESSON_TIMES } from "./timetable/lesson-times";
+import SchoolClass from "./database/models/school-class";
 
 const app = express();
 
@@ -206,6 +209,162 @@ app.get("/api/student/grades", async (req, res) => {
     return res.json(result);
   } catch (error) {
     console.error("Nie udało się pobrać ocen:", error);
+    return res.status(500).json({ message: "Błąd serwera" });
+  }
+});
+
+app.get("/api/student/timetable", async (req, res) => {
+  try {
+    if (!req.session.userId) {
+      return res.status(401).json({ message: "Brak sesji" });
+    }
+
+    const user = await User.findByPk(req.session.userId);
+
+    if (!user) {
+      return res.status(401).json({ message: "Nie znaleziono użytkownika" });
+    }
+
+    if (user.role !== "student") {
+      return res.status(403).json({ message: "Brak dostępu" });
+    }
+
+    if (user.class_id === null) {
+      return res.status(500).json({ message: "Nie przypisano klasy uczniowi" });
+    }
+
+    const timetable = await TimetableEntry.findAll({
+      include: [
+        {
+          model: ClassSubject,
+          as: "classSubject",
+          where: { class_id: user.class_id },
+          include: [
+            {
+              model: Subject,
+              as: "subject",
+              attributes: ["id", "name"],
+            },
+            {
+              model: User,
+              as: "teacher",
+              attributes: ["id", "name", "surname"],
+            },
+          ],
+        },
+      ],
+    });
+
+    const result = timetable.map((entry) => {
+      if (!entry.classSubject) {
+        throw new Error(
+          "Nie dołączono relacji classSubject dla wpisu w planie lekcji",
+        );
+      }
+
+      if (!entry.classSubject.subject) {
+        throw new Error(
+          "Nie dołączono relacji subject dla wpisu w planie lekcji",
+        );
+      }
+      if (!entry.classSubject.teacher) {
+        throw new Error(
+          "Nie dołączono relacji teacher dla wpisu w planie lekcji",
+        );
+      }
+
+      return {
+        id: entry.id,
+        dayOfWeek: entry.day_of_week,
+        lessonNumber: entry.lesson_number,
+        time: LESSON_TIMES[entry.lesson_number] ?? null,
+        subject: entry.classSubject.subject.name,
+        teacher: {
+          name: entry.classSubject.teacher.name,
+          surname: entry.classSubject.teacher.surname,
+        },
+      };
+    });
+
+    return res.json(result);
+  } catch (error) {
+    console.error("Nie udało się pobrać planu lekcji:", error);
+    return res.status(500).json({ message: "Błąd serwera" });
+  }
+});
+
+app.get("/api/teacher/timetable", async (req, res) => {
+  try {
+    if (!req.session.userId) {
+      return res.status(401).json({ message: "Brak sesji" });
+    }
+
+    const user = await User.findByPk(req.session.userId);
+
+    if (!user) {
+      return res.status(401).json({ message: "Nie znaleziono użytkownika" });
+    }
+
+    if (user.role !== "teacher") {
+      return res.status(403).json({ message: "Brak dostępu" });
+    }
+
+    const timetable = await TimetableEntry.findAll({
+      include: [
+        {
+          model: ClassSubject,
+          as: "classSubject",
+          where: { teacher_id: user.id },
+          include: [
+            {
+              model: Subject,
+              as: "subject",
+              attributes: ["id", "name"],
+            },
+            {
+              model: SchoolClass,
+              as: "schoolClass",
+              attributes: ["id", "name"],
+            },
+          ],
+        },
+      ],
+    });
+
+    const result = timetable.map((entry) => {
+      if (!entry.classSubject) {
+        throw new Error(
+          "Nie dołączono relacji classSubject dla wpisu w planie lekcji",
+        );
+      }
+
+      if (!entry.classSubject.subject) {
+        throw new Error(
+          "Nie dołączono relacji subject dla wpisu w planie lekcji",
+        );
+      }
+      if (!entry.classSubject.schoolClass) {
+        throw new Error(
+          "Nie dołączono relacji schoolClass dla wpisu w planie lekcji",
+        );
+      }
+
+      return {
+        id: entry.id,
+        dayOfWeek: entry.day_of_week,
+        lessonNumber: entry.lesson_number,
+        time: LESSON_TIMES[entry.lesson_number] ?? null,
+        subject: entry.classSubject.subject.name,
+        schoolClass: {
+          id: entry.classSubject.schoolClass.id,
+          name: entry.classSubject.schoolClass.name,
+        },
+      };
+    });
+
+    return res.json(result);
+  } catch (error) {
+    console.error("Nie udało się pobrać planu lekcji:", error);
     return res.status(500).json({ message: "Błąd serwera" });
   }
 });

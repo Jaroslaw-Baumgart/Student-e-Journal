@@ -6,6 +6,8 @@ import User from "./database/models/user";
 import bcrypt from "bcrypt";
 import ClassSubject from "./database/models/class-subject";
 import Grade from "./database/models/grade";
+import Subject from "./database/models/subject";
+import TimetableEntry from "./database/models/timetable-entry";
 
 describe("GET /health", () => {
   it("zwraca status 200 i informację o działaniu backendu", async () => {
@@ -303,6 +305,222 @@ describe("GET /api/student/grades", () => {
             as: "grades",
             where: { student_id: 1 },
             required: false,
+          }),
+        ]),
+      }),
+    );
+  });
+});
+
+describe("GET /api/student/timetable", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("odrzuca żądanie bez sesji", async () => {
+    const response = await request(app).get("/api/student/timetable");
+
+    expect(response.status).toBe(401);
+  });
+
+  it("odrzuca zalogowanego nauczyciela", async () => {
+    vi.spyOn(User, "findOne").mockResolvedValue({
+      id: 2,
+      password_hash: "hash",
+    } as User);
+
+    vi.spyOn(bcrypt, "compare").mockImplementation(async () => true);
+
+    vi.spyOn(User, "findByPk").mockResolvedValue({
+      id: 2,
+      role: "teacher",
+      class_id: null,
+    } as User);
+
+    const agent = request.agent(app);
+
+    const login = await agent
+      .post("/auth/login")
+      .send({ email: "nauczyciel@example.com", password: "Demo123!" });
+
+    expect(login.status).toBe(200);
+
+    const response = await agent.get("/api/student/timetable");
+
+    expect(response.status).toBe(403);
+  });
+
+  it("zwraca lekcje klasy ucznia z godzinami i nauczycielem", async () => {
+    vi.spyOn(User, "findOne").mockResolvedValue({
+      id: 1,
+      password_hash: "hash",
+    } as User);
+    vi.spyOn(bcrypt, "compare").mockImplementation(async () => true);
+    vi.spyOn(User, "findByPk").mockResolvedValue({
+      id: 1,
+      role: "student",
+      class_id: 7,
+    } as User);
+
+    const findAll = vi.spyOn(TimetableEntry, "findAll").mockResolvedValue([
+      {
+        id: 1,
+        day_of_week: 1,
+        lesson_number: 1,
+        classSubject: {
+          subject: { id: 3, name: "Matematyka" },
+          teacher: { id: 2, name: "Anna", surname: "Nowak" },
+        },
+      },
+      {
+        id: 2,
+        day_of_week: 2,
+        lesson_number: 13,
+        classSubject: {
+          subject: { id: 4, name: "Historia" },
+          teacher: { id: 3, name: "Piotr", surname: "Wiśniewski" },
+        },
+      },
+    ] as unknown as TimetableEntry[]);
+
+    const agent = request.agent(app);
+    const login = await agent
+      .post("/auth/login")
+      .send({ email: "uczen@example.com", password: "Demo123!" });
+    expect(login.status).toBe(200);
+
+    const response = await agent.get("/api/student/timetable");
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([
+      {
+        id: 1,
+        dayOfWeek: 1,
+        lessonNumber: 1,
+        time: { start: "07:05", end: "07:50" },
+        subject: "Matematyka",
+        teacher: { name: "Anna", surname: "Nowak" },
+      },
+      {
+        id: 2,
+        dayOfWeek: 2,
+        lessonNumber: 13,
+        time: null,
+        subject: "Historia",
+        teacher: { name: "Piotr", surname: "Wiśniewski" },
+      },
+    ]);
+
+    expect(findAll).toHaveBeenCalledWith(
+      expect.objectContaining({
+        include: expect.arrayContaining([
+          expect.objectContaining({
+            model: ClassSubject,
+            as: "classSubject",
+            where: { class_id: 7 },
+            include: expect.arrayContaining([
+              expect.objectContaining({ model: Subject, as: "subject" }),
+              expect.objectContaining({ model: User, as: "teacher" }),
+            ]),
+          }),
+        ]),
+      }),
+    );
+  });
+});
+
+describe("GET /api/teacher/timetable", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("odrzuca żądanie bez sesji", async () => {
+    const response = await request(app).get("/api/teacher/timetable");
+
+    expect(response.status).toBe(401);
+  });
+
+  it("odrzuca zalogowanego ucznia", async () => {
+    vi.spyOn(User, "findOne").mockResolvedValue({
+      id: 1,
+      password_hash: "hash",
+    } as User);
+
+    vi.spyOn(bcrypt, "compare").mockImplementation(async () => true);
+
+    vi.spyOn(User, "findByPk").mockResolvedValue({
+      id: 1,
+      role: "student",
+      class_id: 7,
+    } as User);
+
+    const agent = request.agent(app);
+
+    const login = await agent
+      .post("/auth/login")
+      .send({ email: "uczen@example.com", password: "Demo123!" });
+
+    expect(login.status).toBe(200);
+
+    const response = await agent.get("/api/teacher/timetable");
+
+    expect(response.status).toBe(403);
+  });
+
+  it("zwraca lekcje prowadzone przez nauczyciela", async () => {
+    vi.spyOn(User, "findOne").mockResolvedValue({
+      id: 2,
+      password_hash: "hash",
+    } as User);
+
+    vi.spyOn(bcrypt, "compare").mockImplementation(async () => true);
+
+    vi.spyOn(User, "findByPk").mockResolvedValue({
+      id: 2,
+      role: "teacher",
+      class_id: null,
+    } as User);
+
+    const findAll = vi.spyOn(TimetableEntry, "findAll").mockResolvedValue([
+      {
+        id: 1,
+        day_of_week: 1,
+        lesson_number: 1,
+        classSubject: {
+          subject: { id: 3, name: "Matematyka" },
+          schoolClass: { id: 7, name: "2A" },
+        },
+      },
+    ] as unknown as TimetableEntry[]);
+
+    const agent = request.agent(app);
+
+    const login = await agent
+      .post("/auth/login")
+      .send({ email: "nauczyciel@example.com", password: "Demo123!" });
+
+    expect(login.status).toBe(200);
+
+    const response = await agent.get("/api/teacher/timetable");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([
+      {
+        id: 1,
+        dayOfWeek: 1,
+        lessonNumber: 1,
+        time: { start: "07:05", end: "07:50" },
+        subject: "Matematyka",
+        schoolClass: { id: 7, name: "2A" },
+      },
+    ]);
+
+    expect(findAll).toHaveBeenCalledWith(
+      expect.objectContaining({
+        include: expect.arrayContaining([
+          expect.objectContaining({
+            model: ClassSubject,
+            as: "classSubject",
+            where: { teacher_id: 2 },
           }),
         ]),
       }),
