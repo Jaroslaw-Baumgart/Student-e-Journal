@@ -1,21 +1,40 @@
-      <main class="content">
-        <p class="eyebrow">TWÓJ DASHBOARD</p>
-        <h1>Cześć, {{ userName() }}!</h1>
-        <p class="intro">Tutaj znajdziesz najważniejsze informacje z dziennika.</p>
+<main class="content">
+  <section class="overview" aria-labelledby="overview-title">
+    <h1 id="overview-title">Panel główny</h1>
+    <h2 class="greeting">Cześć, {{ userName() }}!</h2>
+    <div class="cards">
+      <section class="card">
+        <h2>Dzisiejsze lekcje</h2>
+        <p class="example-label">Przykładowe dane</p>
+        <div class="overview-row"><strong>Matematyka</strong><span>08:00</span></div>
+        <div class="overview-row"><strong>Język polski</strong><span>08:55</span></div>
+      </section>
 
-        <div class="cards">
-          <section class="card">
-            <h2>Dzisiejsze lekcje</h2>
-            <p class="example-label">Przykładowe dane</p>
-            <p>08:00 — Matematyka</p>
-            <p>08:55 — Język polski</p>
-          </section>
+      <a class="card recent-grades-card" routerLink="/student/grades">
+        <h2>Ostatnie oceny</h2>
 
-          <section class="card">
-            <h2>Ostatnie oceny</h2>
-            <p class="example-label">Przykładowe dane</p>
-            <p>Matematyka — 5</p>
-            <p>Informatyka — 6</p>
-          </section>
-        </div>
-      </main>
+        @let gradesState = subjectGrades();
+
+        @if (gradesState.status === 'loading') {
+          <p>Ładowanie ocen...</p>
+        } @else if (gradesState.status === 'error') {
+          <p>Nie udało się pobrać ocen.</p>
+        } @else {
+          @for (subject of recentGrades(); track subject.subjectId) {
+            <div class="overview-row">
+              <strong>{{ subject.subjectName }}</strong>
+
+              <span class="recent-grade-values">
+                @for (grade of subject.grades; track grade.id; let last = $last) {
+                  <span>{{ grade.value }}{{ last ? '' : ',' }}</span>
+                }
+              </span>
+            </div>
+          } @empty {
+            <p>Brak ocen.</p>
+          }
+        }
+      </a>
+    </div>
+  </section>
+</main>

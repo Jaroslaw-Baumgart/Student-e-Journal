@@ -41,6 +41,13 @@
   letter-spacing: -0.035em;
   line-height: 1;
   white-space: nowrap;
+  text-decoration: none;
+}
+
+.brand:focus-visible {
+  outline: 3px solid #9db9fb;
+  outline-offset: 4px;
+  border-radius: 2px;
 }
 
 .brand span {

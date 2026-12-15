@@ -53,6 +53,38 @@ describe('Grades', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Nie znaleziono przedmiotów');
   });
 
+  it('pokazuje szczegóły wybranej oceny i zmienia wybór', () => {
+    api.getGrades.mockReturnValue(of([{
+      subject: { id: 1, name: 'Matematyka' },
+      average: 4.5,
+      grades: [
+        { id: 10, value: 5, date: '2026-12-10', description: 'Sprawdzian', author: { id: 2, name: 'Anna', surname: 'Nowak' } },
+        { id: 11, value: 4, date: '2026-12-11', description: null, author: { id: 3, name: 'Jan', surname: 'Kowalski' } },
+      ],
+    }]));
+    const fixture = TestBed.createComponent(Grades);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const buttons = element.querySelectorAll<HTMLButtonElement>('.grade-badge');
+    const details = element.querySelector('aside')!;
+
+    expect(details.textContent).toContain('Wybierz ocenę');
+    buttons[0].click();
+    fixture.detectChanges();
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
+    expect(details.textContent).toContain('Anna Nowak');
+    expect(details.textContent).toContain('10.12.2026');
+    expect(details.textContent).toContain('Sprawdzian');
+
+    buttons[1].click();
+    fixture.detectChanges();
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('false');
+    expect(buttons[1].getAttribute('aria-pressed')).toBe('true');
+    expect(details.textContent).toContain('Jan Kowalski');
+    expect(details.textContent).toContain('11.12.2026');
+    expect(details.textContent).toContain('Brak opisu');
+  });
+
   it('przekierowuje na logowanie przy braku sesji', () => {
     api.getGrades.mockReturnValue(throwError(() => ({ status: 401 })));
     const fixture = TestBed.createComponent(Grades);

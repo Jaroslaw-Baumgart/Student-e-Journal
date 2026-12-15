@@ -135,10 +135,25 @@ tbody th {
   height: 34px;
   place-items: center;
   border-radius: 9px;
+  border: 0;
   background: #edf2ff;
   color: #315ebd;
+  font: inherit;
   font-size: 0.9rem;
   font-weight: 700;
+  cursor: pointer;
+}
+.grade-badge:hover {
+  background: #dce7ff;
+}
+.grade-badge[aria-pressed='true'] {
+  background: #dce7ff;
+  color: #234a9d;
+  box-shadow: inset 0 0 0 1px #91ace2;
+}
+.grade-badge:focus-visible {
+  outline: 3px solid #9db9fb;
+  outline-offset: 2px;
 }
 .average {
   display: inline-flex;

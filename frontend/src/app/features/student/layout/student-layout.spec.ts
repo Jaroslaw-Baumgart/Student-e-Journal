@@ -25,6 +25,13 @@ describe('StudentLayout', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Jan Kowalski');
   });
 
+  it('udostępnia logo jako link do strony startowej', () => {
+    const fixture = TestBed.createComponent(StudentLayout);
+    fixture.detectChanges();
+    const logo = (fixture.nativeElement as HTMLElement).querySelector('a.brand');
+    expect(logo?.getAttribute('href')).toBe('/student');
+  });
+
   it('pokazuje ładowanie do czasu otrzymania danych', () => {
     const response = new Subject<typeof user>();
     auth.getCurrentUser.mockReturnValue(response.asObservable());

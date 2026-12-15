@@ -8,7 +8,7 @@
 } @else if (dashboard.status === 'ready') {
   <div class="app-layout">
     <header class="topbar">
-      <span class="brand">Student <span>e-Journal</span></span>
+      <a class="brand" routerLink="/student" aria-label="Student e-Journal — strona główna">Student <span>e-Journal</span></a>
       <div class="user-menu">
         <div>
           <strong>{{ dashboard.user.name }} {{ dashboard.user.surname }}</strong>

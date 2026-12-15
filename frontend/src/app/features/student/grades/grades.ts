@@ -1,12 +1,13 @@
 import { Component, inject, signal, type OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { GradesApi, type SubjectGrades } from './grades-api';
+import { GradesApi, type Grade, type SubjectGrades } from './grades-api';
+import { DatePipe } from '@angular/common';
 
 type GradesState =
   { status: 'loading' } | { status: 'ready'; subjects: SubjectGrades[] } | { status: 'error' };
 
 @Component({
-  imports: [],
+  imports: [DatePipe],
   selector: 'app-grades',
   styleUrl: './grades.scss',
   templateUrl: './grades.html',
@@ -14,7 +15,9 @@ type GradesState =
 export class Grades implements OnInit {
   private readonly gradesApi = inject(GradesApi);
   private readonly router = inject(Router);
+
   protected readonly state = signal<GradesState>({ status: 'loading' });
+  protected readonly selectedGrade = signal<Grade | null>(null);
 
   ngOnInit() {
     this.gradesApi.getGrades().subscribe({
