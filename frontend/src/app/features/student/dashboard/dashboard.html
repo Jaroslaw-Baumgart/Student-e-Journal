@@ -3,7 +3,7 @@
     <h1 id="overview-title">Panel główny</h1>
     <h2 class="greeting">Cześć, {{ userName() }}!</h2>
     <div class="cards">
-      <section class="card">
+      <a class="card timetable-card" routerLink="/student/timetable">
         <h2>Dzisiejsze lekcje</h2>
 
         @let timetableState = timetable();
@@ -29,7 +29,7 @@
             <p>Brak lekcji na dzisiaj.</p>
           }
         }
-      </section>
+      </a>
 
       <a class="card recent-grades-card" routerLink="/student/grades">
         <h2>Ostatnie oceny</h2>

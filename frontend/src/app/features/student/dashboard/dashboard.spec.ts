@@ -43,6 +43,7 @@ describe('Dashboard', () => {
     const element = fixture.nativeElement as HTMLElement;
     expect(element.textContent).toContain('Cześć, Jan!');
     expect(element.querySelector('a.recent-grades-card')?.getAttribute('href')).toBe('/student/grades');
+    expect(element.querySelector('a.timetable-card')?.getAttribute('href')).toBe('/student/timetable');
   });
 
   it('pokazuje trzy najnowsze przedmioty i do trzech ocen z każdego', () => {
@@ -111,7 +112,7 @@ describe('Dashboard', () => {
     try {
       const fixture = TestBed.createComponent(Dashboard);
       fixture.detectChanges();
-      const card = (fixture.nativeElement as HTMLElement).querySelector('section.card')!;
+      const card = (fixture.nativeElement as HTMLElement).querySelector('a.timetable-card')!;
       const rows = card.querySelectorAll('.overview-row');
       expect(Array.from(rows, (row) => row.querySelector('strong')?.textContent?.trim())).toEqual(['Matematyka', 'Fizyka']);
       expect(rows[0].textContent).toContain('07:05');

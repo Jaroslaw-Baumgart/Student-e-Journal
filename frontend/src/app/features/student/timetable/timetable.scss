@@ -43,7 +43,7 @@ h1 {
 
 table {
   width: 100%;
-  min-width: 720px;
+  min-width: 945px;
   table-layout: fixed;
   border-collapse: collapse;
   text-align: left;
@@ -59,9 +59,11 @@ thead th {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
-th, td {
+th,
+td {
   padding: 16px 20px;
 }
 
@@ -78,10 +80,6 @@ thead tr > * + * {
   border-left: 2px solid #b9c9e2;
 }
 
-tbody tr > :nth-child(2) {
-  border-left: 2px solid #b9c9e2;
-}
-
 tbody tr {
   border-top: 1px solid #dfe6f1;
 }
@@ -94,9 +92,79 @@ tbody tr:nth-child(even) {
   background: #f7f8fc;
 }
 
+tbody tr > :nth-child(2) {
+  border-left: 2px solid #b9c9e2;
+}
+
 tbody th {
   font-size: 0.95rem;
   font-weight: 600;
+}
+
+tbody td {
+  padding: 0;
+}
+
+.lesson-button {
+  display: block;
+  width: 100%;
+  min-height: 53px;
+  padding: 16px 20px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #162849;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lesson-button:hover {
+  background: #edf2ff;
+}
+
+.lesson-button[aria-pressed='true'] {
+  border-color: #91ace2;
+  background: #dce7ff;
+  color: #234a9d;
+}
+
+.lesson-button:focus-visible {
+  outline: 3px solid #9db9fb;
+  outline-offset: 2px;
+}
+
+.lesson-details {
+  margin-top: 20px;
+  padding: 18px 20px;
+  border: 1px solid #e1e7f2;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.lesson-details p {
+  margin: 0;
+  color: #65728a;
+  font-size: 0.875rem;
+}
+
+.lesson-details dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+
+.lesson-details dt {
+  color: #65728a;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.lesson-details dd {
+  margin: 5px 0 0;
+  color: #34445f;
+  font-size: 1.05rem;
 }
 
 @media (max-width: 700px) {

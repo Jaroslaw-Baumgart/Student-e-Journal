@@ -1,4 +1,4 @@
-import { Component, inject, signal, type OnInit } from '@angular/core';
+import { Component, computed, inject, signal, type OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { TimetableApi, type TimetableEntry } from './timetable-api';
 
@@ -16,6 +16,7 @@ export class Timetable implements OnInit {
   private readonly router = inject(Router);
 
   protected readonly state = signal<TimetableState>({ status: 'loading' });
+  protected readonly selectedLesson = signal<TimetableEntry | null>(null);
 
   protected readonly days = [
     { number: 1, name: 'Poniedziałek' },
@@ -25,7 +26,13 @@ export class Timetable implements OnInit {
     { number: 5, name: 'Piątek' },
   ];
 
-  protected readonly lessonNumbers = [1, 2, 3, 4, 5, 6, 7, 8];
+  protected readonly lessonNumbers = computed(() => {
+    const state = this.state();
+    const lastLesson = state.status === 'ready'
+      ? state.timetable.reduce((max, entry) => Math.max(max, entry.lessonNumber), 8)
+      : 8;
+    return Array.from({ length: lastLesson }, (_, index) => index + 1);
+  });
 
   ngOnInit() {
     this.timetableApi.getTimetable().subscribe({
@@ -45,9 +52,11 @@ export class Timetable implements OnInit {
     const timetableState = this.state();
     if (timetableState.status !== 'ready') return null;
 
-    return timetableState.timetable.find(
-      (entry) => entry.lessonNumber === lessonNumber && entry.time !== null,
-    )?.time ?? null;
+    return (
+      timetableState.timetable.find(
+        (entry) => entry.lessonNumber === lessonNumber && entry.time !== null,
+      )?.time ?? null
+    );
   }
 
   protected getLesson(day: number, lessonNumber: number) {
@@ -59,5 +68,9 @@ export class Timetable implements OnInit {
     return timetableState.timetable.find(
       (entry) => entry.dayOfWeek === day && entry.lessonNumber === lessonNumber,
     );
+  }
+
+  protected getDayName(dayNumber: number) {
+    return this.days.find((day) => day.number === dayNumber)?.name ?? 'Nieznany dzień';
   }
 }

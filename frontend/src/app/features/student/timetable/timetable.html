@@ -9,33 +9,50 @@
     <section class="timetable-layout" aria-labelledby="timetable-title">
       <h1 id="timetable-title">Plan lekcji</h1>
       <div class="timetable-card">
-  <table>
-    <thead>
-      <tr>
-        <th scope="col">Godzina</th>
-        @for (day of days; track day.number) {
-          <th scope="col">{{ day.name }}</th>
-        }
-      </tr>
-    </thead>
-    <tbody>
-      @for (lessonNumber of lessonNumbers; track lessonNumber) {
-        <tr>
-          <th scope="row">
-            @if (getLessonTime(lessonNumber); as time) {
-              {{ time.start }}–{{ time.end }}
-            } @else {
-              —
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Godzina</th>
+              @for (day of days; track day.number) {
+                <th scope="col">{{ day.name }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (lessonNumber of lessonNumbers(); track lessonNumber) {
+              <tr>
+                <th scope="row">
+                  @if (getLessonTime(lessonNumber); as time) {
+                    {{ time.start }}–{{ time.end }}
+                  } @else {
+                    —
+                  }
+                </th>
+                @for (day of days; track day.number) {
+                  <td>
+                    @if (getLesson(day.number, lessonNumber); as lesson) {
+                      <button type="button" class="lesson-button" (click)="selectedLesson.set(lesson)" [attr.aria-pressed]="selectedLesson()?.id === lesson.id">{{ lesson.subject }}</button>
+                    }
+                  </td>
+                }
+              </tr>
             }
-          </th>
-          @for (day of days; track day.number) {
-            <td>{{ getLesson(day.number, lessonNumber)?.subject }}</td>
-          }
-        </tr>
-      }
-    </tbody>
-  </table>
+          </tbody>
+        </table>
       </div>
+      <section class="lesson-details" aria-label="Szczegóły lekcji">
+        @if (selectedLesson(); as lesson) {
+          <dl>
+            <div><dt>Przedmiot</dt><dd>{{ lesson.subject }}</dd></div>
+            <div><dt>Dzień</dt><dd>{{ getDayName(lesson.dayOfWeek) }}</dd></div>
+            <div><dt>Godzina</dt><dd>@if (lesson.time; as time) { {{ time.start }}–{{ time.end }} } @else { Brak danych }</dd></div>
+            <div><dt>Nauczyciel</dt><dd>{{ lesson.teacher.name }} {{ lesson.teacher.surname }}</dd></div>
+            <div><dt>Sala</dt><dd>101 (przykładowa)</dd></div>
+          </dl>
+        } @else {
+          <p>Wybierz lekcję, aby zobaczyć jej szczegóły.</p>
+        }
+      </section>
     </section>
   </main>
 }

@@ -46,6 +46,49 @@ describe('Timetable', () => {
     expect(rows[2].querySelector('th')?.textContent).toContain('—');
   });
 
+  it('pokazuje lekcje późniejsze niż ósma i zachowuje wcześniejsze wiersze', () => {
+    api.getTimetable.mockReturnValue(of([
+      { id: 9, dayOfWeek: 2, lessonNumber: 10, time: null, subject: 'Muzyka', teacher: { name: 'Anna', surname: 'Nowak' } },
+    ]));
+    const fixture = TestBed.createComponent(Timetable);
+    fixture.detectChanges();
+    const rows = (fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr');
+    expect(rows).toHaveLength(10);
+    expect(rows[9].querySelectorAll('td')[1].textContent).toContain('Muzyka');
+    expect(rows[8].querySelectorAll('td')[1].textContent?.trim()).toBe('');
+  });
+
+  it('wyświetla i zmienia szczegóły wybranej lekcji', () => {
+    api.getTimetable.mockReturnValue(of([
+      { id: 1, dayOfWeek: 1, lessonNumber: 1, time: { start: '07:05', end: '07:50' }, subject: 'Matematyka', teacher: { name: 'Anna', surname: 'Nowak' } },
+      { id: 2, dayOfWeek: 3, lessonNumber: 2, time: null, subject: 'Fizyka', teacher: { name: 'Jan', surname: 'Kowalski' } },
+    ]));
+    const fixture = TestBed.createComponent(Timetable);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const details = element.querySelector('.lesson-details')!;
+    const buttons = element.querySelectorAll<HTMLButtonElement>('.lesson-button');
+
+    expect(details.textContent).toContain('Wybierz lekcję');
+    buttons[0].click();
+    fixture.detectChanges();
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
+    expect(details.textContent).toContain('Matematyka');
+    expect(details.textContent).toContain('Poniedziałek');
+    expect(details.textContent).toContain('07:05–07:50');
+    expect(details.textContent).toContain('Anna Nowak');
+    expect(details.textContent).toContain('101 (przykładowa)');
+
+    buttons[1].click();
+    fixture.detectChanges();
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('false');
+    expect(buttons[1].getAttribute('aria-pressed')).toBe('true');
+    expect(details.textContent).toContain('Fizyka');
+    expect(details.textContent).toContain('Środa');
+    expect(details.textContent).toContain('Jan Kowalski');
+    expect(details.textContent).toContain('Brak danych');
+  });
+
   it('przekierowuje na logowanie przy braku sesji', () => {
     api.getTimetable.mockReturnValue(throwError(() => ({ status: 401 })));
     const fixture = TestBed.createComponent(Timetable);
