@@ -72,6 +72,14 @@ describe('StudentLayout', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/login']);
   });
 
+  it('przekierowuje nauczyciela do jego panelu', () => {
+    auth.getCurrentUser.mockReturnValue(of({ ...user, role: 'teacher', class_id: null }));
+    const fixture = TestBed.createComponent(StudentLayout);
+    fixture.detectChanges();
+    expect(router.navigate).toHaveBeenCalledWith(['/teacher']);
+    expect((fixture.nativeElement as HTMLElement).querySelector('.app-layout')).toBeNull();
+  });
+
   it('wylogowuje użytkownika i przechodzi do logowania', () => {
     const fixture = TestBed.createComponent(StudentLayout);
     fixture.detectChanges();

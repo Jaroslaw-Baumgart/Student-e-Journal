@@ -53,12 +53,28 @@ describe('Login', () => {
 
   it('po zalogowaniu odczytuje sesję i przechodzi do dashboardu', () => {
     auth.login.mockReturnValue(of({ message: 'Dane poprawne' }));
-    auth.getCurrentUser.mockReturnValueOnce(throwError(() => ({ status: 401 }))).mockReturnValueOnce(of({ id: 1 }));
+    auth.getCurrentUser.mockReturnValueOnce(throwError(() => ({ status: 401 }))).mockReturnValueOnce(of({ id: 1, role: 'student' }));
     const view = setup();
     view.fill(view.email, 'uczen@example.com');
     view.fill(view.password, 'Demo123!');
     view.submit();
     expect(auth.login).toHaveBeenCalledWith('uczen@example.com', 'Demo123!');
     expect(router.navigate).toHaveBeenCalledWith(['/student']);
+  });
+
+  it('po zalogowaniu nauczyciela przechodzi do jego panelu', () => {
+    auth.login.mockReturnValue(of({ message: 'Dane poprawne' }));
+    auth.getCurrentUser.mockReturnValueOnce(throwError(() => ({ status: 401 }))).mockReturnValueOnce(of({ id: 2, role: 'teacher' }));
+    const view = setup();
+    view.fill(view.email, 'nauczyciel@example.com');
+    view.fill(view.password, 'Demo123!');
+    view.submit();
+    expect(router.navigate).toHaveBeenCalledWith(['/teacher']);
+  });
+
+  it('kieruje zalogowanego nauczyciela z logowania do panelu', () => {
+    auth.getCurrentUser.mockReturnValue(of({ id: 2, role: 'teacher' }));
+    setup();
+    expect(router.navigate).toHaveBeenCalledWith(['/teacher']);
   });
 });
