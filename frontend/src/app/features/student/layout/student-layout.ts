@@ -20,6 +20,11 @@ export class StudentLayout implements OnInit {
   ngOnInit() {
     this.auth.getCurrentUser().subscribe({
       next: (user) => {
+        if (user.role !== 'student') {
+          this.router.navigate(['/teacher']);
+          return;
+        }
+
         this.state.set({ status: 'ready', user });
       },
       error: (error) => {

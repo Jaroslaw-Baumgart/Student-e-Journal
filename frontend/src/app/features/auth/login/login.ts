@@ -14,7 +14,15 @@ export class Login implements OnInit {
 
   private loadCurrentUser() {
     this.auth.getCurrentUser().subscribe({
-      next: () => this.router.navigate(['/student']),
+      next: (user) => {
+        if (user.role === 'student') {
+          this.router.navigate(['/student']);
+        }
+
+        if (user.role === 'teacher') {
+          this.router.navigate(['/teacher']);
+        }
+      },
       error: () => {},
     });
   }

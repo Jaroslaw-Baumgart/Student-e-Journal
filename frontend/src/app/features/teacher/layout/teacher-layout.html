@@ -1,0 +1,47 @@
+@let dashboard = state();
+
+@if (dashboard.status === 'loading') {
+  <main class="loading-page" role="status" aria-live="polite">
+    <div class="loading-spinner" aria-hidden="true"></div>
+    <p>Ładowanie danych...</p>
+  </main>
+} @else if (dashboard.status === 'ready') {
+  <div class="app-layout">
+    <header class="topbar">
+      <a class="brand" routerLink="/teacher" aria-label="Student e-Journal — strona główna"
+        >Student <span>e-Journal</span></a
+      >
+      <div class="user-menu">
+        <div>
+          <strong>{{ dashboard.user.name }} {{ dashboard.user.surname }}</strong>
+          <span class="user-role">Nauczyciel</span>
+        </div>
+        <button type="button" class="logout-button" (click)="logout()">Wyloguj</button>
+      </div>
+    </header>
+    <aside class="sidebar">
+      <nav aria-label="Menu główne">
+        <p class="nav-title">MENU</p>
+        <a
+          class="nav-item"
+          routerLink="/teacher"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          Start
+        </a>
+
+        <a class="nav-item" routerLink="/teacher/grades" routerLinkActive="active"> Oceny </a>
+        <a class="nav-item" routerLink="/teacher/timetable" routerLinkActive="active">
+          Plan lekcji
+        </a>
+      </nav>
+    </aside>
+
+    <div class="main-area">
+      <router-outlet />
+    </div>
+  </div>
+} @else {
+  <p>Nie udało się pobrać danych użytkownika.</p>
+}

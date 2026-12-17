@@ -4,6 +4,8 @@ import { StudentLayout } from './features/student/layout/student-layout';
 import { Dashboard } from './features/student/dashboard/dashboard';
 import { Grades } from './features/student/grades/grades';
 import { Timetable } from './features/student/timetable/timetable';
+import { TeacherDashboard } from './features/teacher/dashboard/teacher-dashboard/teacher-dashboard';
+import { TeacherLayout } from './features/teacher/layout/teacher-layout';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -17,5 +19,10 @@ export const routes: Routes = [
       { path: 'grades', component: Grades },
       { path: 'timetable', component: Timetable },
     ],
+  },
+  {
+    path: 'teacher',
+    component: TeacherLayout,
+    children: [{ path: '', component: TeacherDashboard }],
   },
 ];
