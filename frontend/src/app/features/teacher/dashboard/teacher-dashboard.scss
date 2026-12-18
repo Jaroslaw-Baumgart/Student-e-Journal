@@ -1,0 +1,31 @@
+@use '../../../shared/styles/dashboard';
+
+.lesson-info {
+  display: grid;
+  gap: 4px;
+}
+
+.lesson-info span {
+  color: #65728a;
+  font-size: 0.875rem;
+}
+
+.classes-card .overview-row {
+  min-height: 52px;
+  padding: 12px 4px;
+}
+
+.classes-card .overview-row > span.class-badge {
+  color: #4667ad;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.all-classes {
+  display: inline-block;
+  margin-top: 16px;
+  color: #315ebd;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+

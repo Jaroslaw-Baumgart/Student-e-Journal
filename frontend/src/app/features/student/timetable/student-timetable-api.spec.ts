@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { TimetableApi } from './timetable-api';
+import { TimetableApi } from './student-timetable-api';
 
 describe('TimetableApi', () => {
   it('pobiera plan ucznia z API', () => {

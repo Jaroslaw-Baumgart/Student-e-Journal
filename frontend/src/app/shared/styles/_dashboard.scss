@@ -60,21 +60,18 @@
   background: #fff;
 }
 
-.recent-grades-card,
-.timetable-card {
+a.card {
   display: block;
   color: inherit;
   text-decoration: none;
 }
 
-.recent-grades-card:hover,
-.timetable-card:hover {
+a.card:hover {
   border-color: #b7c8e8;
   background: #fbfcff;
 }
 
-.recent-grades-card:focus-visible,
-.timetable-card:focus-visible {
+a.card:focus-visible {
   outline: 3px solid #9db9fb;
   outline-offset: 3px;
 }
@@ -113,21 +110,23 @@
   border-bottom: 0;
 }
 
+.timetable-card .overview-row {
+  padding: 8px 0;
+}
+
+.overview-row > span.lesson-time {
+  color: #405b87;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .overview-row strong {
   color: #162849;
   font-weight: 600;
 }
 
-.overview-row > span:not(.recent-grade-values) {
+.overview-row > span:not(.recent-grade-values):not(.lesson-time) {
   color: #65728a;
-}
-
-.recent-grade-values {
-  display: flex;
-  gap: 8px;
-  color: #315ebd;
-  font-weight: 700;
-  white-space: nowrap;
 }
 
 @media (max-width: 700px) {

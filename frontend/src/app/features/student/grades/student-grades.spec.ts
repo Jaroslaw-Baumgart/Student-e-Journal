@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
-import { Grades } from './grades';
-import { GradesApi, type SubjectGrades } from './grades-api';
+import { Grades } from './student-grades';
+import { GradesApi, type SubjectGrades } from './student-grades-api';
 
 describe('Grades', () => {
   let api: { getGrades: ReturnType<typeof vi.fn> };

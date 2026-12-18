@@ -1,6 +1,6 @@
 import { Component, inject, signal, type OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { GradesApi, type Grade, type SubjectGrades } from './grades-api';
+import { GradesApi, type Grade, type SubjectGrades } from './student-grades-api';
 import { DatePipe, DecimalPipe } from '@angular/common';
 
 type GradesState =
@@ -9,8 +9,8 @@ type GradesState =
 @Component({
   imports: [DatePipe, DecimalPipe],
   selector: 'app-grades',
-  styleUrl: './grades.scss',
-  templateUrl: './grades.html',
+  styleUrl: './student-grades.scss',
+  templateUrl: './student-grades.html',
 })
 export class Grades implements OnInit {
   private readonly gradesApi = inject(GradesApi);

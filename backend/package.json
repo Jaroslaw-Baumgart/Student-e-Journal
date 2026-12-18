@@ -9,7 +9,8 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/server.js",
-    "test": "vitest run src"
+    "test": "vitest run src",
+    "test:integration": "vitest run integration"
   },
   "keywords": [],
   "author": "",

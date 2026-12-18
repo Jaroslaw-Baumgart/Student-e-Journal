@@ -3,7 +3,7 @@
     <h1 id="overview-title">Panel główny</h1>
     <h2 class="greeting">Cześć, {{ userName() }}!</h2>
     <div class="cards">
-      <a class="card timetable-card" routerLink="/student/timetable">
+      <a class="card timetable-card" routerLink="/teacher/timetable">
         <h2>Dzisiejsze lekcje</h2>
 
         @let timetableState = timetable();
@@ -15,11 +15,14 @@
         } @else {
           @for (lesson of todayLessons(); track lesson.id) {
             <div class="overview-row">
-              <strong>{{ lesson.subject }}</strong>
+              <div class="lesson-info">
+                <strong>{{ lesson.subject }}</strong>
+                <span>Klasa {{ lesson.schoolClass.name }} · sala 101 (przykładowa)</span>
+              </div>
 
-              <span>
+              <span class="lesson-time">
                 @if (lesson.time; as time) {
-                  {{ time.start }}–{{ time.end }}
+                  {{ time.start }} - {{ time.end }}
                 } @else {
                   Lekcja {{ lesson.lessonNumber }}
                 }
@@ -31,28 +34,23 @@
         }
       </a>
 
-      <a class="card recent-grades-card" routerLink="/student/grades">
-        <h2>Ostatnie oceny</h2>
+      <a class="card classes-card" routerLink="/teacher/classes">
+        <h2>Dzisiejsze klasy</h2>
 
-        @let gradesState = subjectGrades();
-
-        @if (gradesState.status === 'loading') {
-          <p>Ładowanie ocen...</p>
-        } @else if (gradesState.status === 'error') {
-          <p>Nie udało się pobrać ocen.</p>
+        @if (timetableState.status === 'loading') {
+          <p>Ładowanie klas...</p>
+        } @else if (timetableState.status === 'error') {
+          <p>Nie udało się pobrać klas.</p>
         } @else {
-          @for (subject of recentGrades(); track subject.subjectId) {
+          @for (lesson of todayClasses(); track lesson.id) {
             <div class="overview-row">
-              <strong>{{ subject.subjectName }}</strong>
-
-              <span class="recent-grade-values">
-                @for (grade of subject.grades; track grade.id; let last = $last) {
-                  <span>{{ grade.value }}{{ last ? '' : ',' }}</span>
-                }
-              </span>
+              <div class="lesson-info">
+                <strong>{{ lesson.subject }}</strong>
+              </div>
+              <span class="class-badge">{{ lesson.schoolClass.name }}</span>
             </div>
           } @empty {
-            <p>Brak ocen.</p>
+            <p>Brak klas na dzisiaj.</p>
           }
         }
       </a>

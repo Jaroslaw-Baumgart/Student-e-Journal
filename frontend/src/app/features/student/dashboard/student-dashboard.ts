@@ -1,8 +1,8 @@
 import { Component, computed, inject, signal, type OnInit } from '@angular/core';
 import { StudentLayout } from '../layout/student-layout';
-import { GradesApi, type SubjectGrades } from '../grades/grades-api';
+import { GradesApi, type SubjectGrades } from '../grades/student-grades-api';
 import { RouterLink } from '@angular/router';
-import { TimetableApi, type TimetableEntry } from '../timetable/timetable-api';
+import { TimetableApi, type TimetableEntry } from '../timetable/student-timetable-api';
 
 type RecentGradesState =
   { status: 'loading' } | { status: 'ready'; subjects: SubjectGrades[] } | { status: 'error' };
@@ -13,8 +13,8 @@ type TimetableState =
 @Component({
   selector: 'app-dashboard',
   imports: [RouterLink],
-  templateUrl: './dashboard.html',
-  styleUrl: './dashboard.scss',
+  templateUrl: './student-dashboard.html',
+  styleUrl: './student-dashboard.scss',
 })
 export class Dashboard implements OnInit {
   private readonly layout = inject(StudentLayout);

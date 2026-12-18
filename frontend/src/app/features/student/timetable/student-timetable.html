@@ -23,7 +23,7 @@
               <tr>
                 <th scope="row">
                   @if (getLessonTime(lessonNumber); as time) {
-                    {{ time.start }}–{{ time.end }}
+                    {{ time.start }} - {{ time.end }}
                   } @else {
                     —
                   }
@@ -45,7 +45,7 @@
           <dl>
             <div><dt>Przedmiot</dt><dd>{{ lesson.subject }}</dd></div>
             <div><dt>Dzień</dt><dd>{{ getDayName(lesson.dayOfWeek) }}</dd></div>
-            <div><dt>Godzina</dt><dd>@if (lesson.time; as time) { {{ time.start }}–{{ time.end }} } @else { Brak danych }</dd></div>
+            <div><dt>Godzina</dt><dd>@if (lesson.time; as time) { {{ time.start }} - {{ time.end }} } @else { Brak danych }</dd></div>
             <div><dt>Nauczyciel</dt><dd>{{ lesson.teacher.name }} {{ lesson.teacher.surname }}</dd></div>
             <div><dt>Sala</dt><dd>101 (przykładowa)</dd></div>
           </dl>

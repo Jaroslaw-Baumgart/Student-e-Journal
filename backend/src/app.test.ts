@@ -8,6 +8,7 @@ import ClassSubject from "./database/models/class-subject";
 import Grade from "./database/models/grade";
 import Subject from "./database/models/subject";
 import TimetableEntry from "./database/models/timetable-entry";
+import SchoolClass from "./database/models/school-class";
 
 describe("GET /health", () => {
   it("zwraca status 200 i informację o działaniu backendu", async () => {
@@ -425,6 +426,58 @@ describe("GET /api/student/timetable", () => {
         ]),
       }),
     );
+  });
+});
+
+describe("GET /api/teacher/classes", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  async function loginAs(role: 'student' | 'teacher') {
+    vi.spyOn(User, 'findOne').mockResolvedValue({ id: 2, password_hash: 'hash' } as User);
+    vi.spyOn(bcrypt, 'compare').mockImplementation(async () => true);
+    vi.spyOn(User, 'findByPk').mockResolvedValue({ id: 2, role } as User);
+    const agent = request.agent(app);
+    const login = await agent.post('/auth/login').send({ email: 'demo@example.com', password: 'Demo123!' });
+    expect(login.status).toBe(200);
+    return agent;
+  }
+
+  it('odrzuca żądanie bez sesji', async () => {
+    const findAll = vi.spyOn(ClassSubject, 'findAll');
+    expect((await request(app).get('/api/teacher/classes')).status).toBe(401);
+    expect(findAll).not.toHaveBeenCalled();
+  });
+
+  it('odrzuca ucznia', async () => {
+    const agent = await loginAs('student');
+    const findAll = vi.spyOn(ClassSubject, 'findAll');
+    expect((await agent.get('/api/teacher/classes')).status).toBe(403);
+    expect(findAll).not.toHaveBeenCalled();
+  });
+
+  it('zwraca prowadzenia i liczy uczniów raz dla każdej klasy', async () => {
+    const agent = await loginAs('teacher');
+    const findAll = vi.spyOn(ClassSubject, 'findAll').mockResolvedValue([
+      { id: 10, class_id: 1, schoolClass: { id: 1, name: '2A' }, subject: { id: 1, name: 'Matematyka' } },
+      { id: 11, class_id: 1, schoolClass: { id: 1, name: '2A' }, subject: { id: 2, name: 'Fizyka' } },
+    ] as ClassSubject[]);
+    const count = vi.spyOn(User, 'count').mockResolvedValue(27);
+    const response = await agent.get('/api/teacher/classes');
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([
+      { id: 10, schoolClass: { id: 1, name: '2A' }, subject: { id: 1, name: 'Matematyka' }, studentCount: 27 },
+      { id: 11, schoolClass: { id: 1, name: '2A' }, subject: { id: 2, name: 'Fizyka' }, studentCount: 27 },
+    ]);
+    expect(count).toHaveBeenCalledTimes(1);
+    expect(count).toHaveBeenCalledWith({ where: { class_id: 1, role: 'student' } });
+    expect(findAll).toHaveBeenCalledWith(expect.objectContaining({
+      where: { teacher_id: 2 },
+      include: expect.arrayContaining([expect.objectContaining({
+        model: SchoolClass, as: 'schoolClass', attributes: ['id', 'name'],
+      }), expect.objectContaining({
+        model: Subject, as: 'subject', attributes: ['id', 'name'],
+      })]),
+    }));
   });
 });
 

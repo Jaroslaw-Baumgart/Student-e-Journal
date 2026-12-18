@@ -1,6 +1,7 @@
+import { DAYS, LESSON_TIMES } from '../../../shared/timetable-schedule';
 import { Component, computed, inject, signal, type OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { TimetableApi, type TimetableEntry } from './timetable-api';
+import { TimetableApi, type TimetableEntry } from './student-timetable-api';
 
 type TimetableState =
   { status: 'loading' } | { status: 'ready'; timetable: TimetableEntry[] } | { status: 'error' };
@@ -8,8 +9,8 @@ type TimetableState =
 @Component({
   imports: [],
   selector: 'app-timetable',
-  styleUrl: './timetable.scss',
-  templateUrl: './timetable.html',
+  styleUrl: './student-timetable.scss',
+  templateUrl: './student-timetable.html',
 })
 export class Timetable implements OnInit {
   private readonly timetableApi = inject(TimetableApi);
@@ -18,19 +19,13 @@ export class Timetable implements OnInit {
   protected readonly state = signal<TimetableState>({ status: 'loading' });
   protected readonly selectedLesson = signal<TimetableEntry | null>(null);
 
-  protected readonly days = [
-    { number: 1, name: 'Poniedziałek' },
-    { number: 2, name: 'Wtorek' },
-    { number: 3, name: 'Środa' },
-    { number: 4, name: 'Czwartek' },
-    { number: 5, name: 'Piątek' },
-  ];
+  protected readonly days = DAYS;
 
   protected readonly lessonNumbers = computed(() => {
     const state = this.state();
     const lastLesson = state.status === 'ready'
-      ? state.timetable.reduce((max, entry) => Math.max(max, entry.lessonNumber), 8)
-      : 8;
+      ? state.timetable.reduce((max, entry) => Math.max(max, entry.lessonNumber), 0)
+      : 0;
     return Array.from({ length: lastLesson }, (_, index) => index + 1);
   });
 
@@ -49,14 +44,7 @@ export class Timetable implements OnInit {
   }
 
   protected getLessonTime(lessonNumber: number) {
-    const timetableState = this.state();
-    if (timetableState.status !== 'ready') return null;
-
-    return (
-      timetableState.timetable.find(
-        (entry) => entry.lessonNumber === lessonNumber && entry.time !== null,
-      )?.time ?? null
-    );
+    return LESSON_TIMES[lessonNumber] ?? null;
   }
 
   protected getLesson(day: number, lessonNumber: number) {

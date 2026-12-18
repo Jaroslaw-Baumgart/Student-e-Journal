@@ -1,0 +1,10 @@
+@use '../../../shared/styles/dashboard';
+
+.recent-grade-values {
+  display: flex;
+  gap: 8px;
+  color: #315ebd;
+  font-weight: 700;
+  white-space: nowrap;
+}
+

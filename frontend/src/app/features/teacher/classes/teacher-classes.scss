@@ -1,0 +1,94 @@
+:host {
+  display: block;
+  color: #162849;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+.classes-page {
+  padding: 24px;
+}
+
+.classes-layout {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 16px;
+  padding: 40px 16px 16px;
+  border: 1px solid #d5deed;
+  border-radius: 20px;
+  background: #f8faff;
+}
+
+h1 {
+  position: absolute;
+  top: 0;
+  left: 24px;
+  transform: translateY(-50%);
+  margin: 0;
+  padding: 0 10px;
+  background: #f4f6fb;
+  font-family: 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  font-size: 2rem;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.classes-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.class-column {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.class-card {
+  width: 252px;
+  max-width: 100%;
+  padding: 22px 24px;
+  border: 1px solid #e1e7f2;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.class-card h2 {
+  margin: 0;
+  color: #162849;
+  font-size: 1.5rem;
+}
+
+.subject {
+  margin: 8px 0 0;
+  color: #315ebd;
+  font-weight: 600;
+}
+
+.student-count {
+  margin: 18px 0 0;
+  color: #65728a;
+  font-size: 0.875rem;
+}
+
+.state-message,
+.empty-state {
+  color: #65728a;
+}
+
+.state-error {
+  color: #b42318;
+}
+
+@media (max-width: 700px) {
+  .classes-page {
+    padding: 20px;
+  }
+
+  .classes-layout {
+    padding: 36px 12px 12px;
+  }
+}

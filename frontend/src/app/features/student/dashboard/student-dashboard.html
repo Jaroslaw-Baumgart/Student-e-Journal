@@ -1,0 +1,61 @@
+<main class="content">
+  <section class="overview" aria-labelledby="overview-title">
+    <h1 id="overview-title">Panel główny</h1>
+    <h2 class="greeting">Cześć, {{ userName() }}!</h2>
+    <div class="cards">
+      <a class="card timetable-card" routerLink="/student/timetable">
+        <h2>Dzisiejsze lekcje</h2>
+
+        @let timetableState = timetable();
+
+        @if (timetableState.status === 'loading') {
+          <p>Ładowanie planu...</p>
+        } @else if (timetableState.status === 'error') {
+          <p>Nie udało się pobrać planu.</p>
+        } @else {
+          @for (lesson of todayLessons(); track lesson.id) {
+            <div class="overview-row">
+              <strong>{{ lesson.subject }}</strong>
+
+              <span class="lesson-time">
+                @if (lesson.time; as time) {
+                  {{ time.start }} - {{ time.end }}
+                } @else {
+                  Lekcja {{ lesson.lessonNumber }}
+                }
+              </span>
+            </div>
+          } @empty {
+            <p>Brak lekcji na dzisiaj.</p>
+          }
+        }
+      </a>
+
+      <a class="card recent-grades-card" routerLink="/student/grades">
+        <h2>Ostatnie oceny</h2>
+
+        @let gradesState = subjectGrades();
+
+        @if (gradesState.status === 'loading') {
+          <p>Ładowanie ocen...</p>
+        } @else if (gradesState.status === 'error') {
+          <p>Nie udało się pobrać ocen.</p>
+        } @else {
+          @for (subject of recentGrades(); track subject.subjectId) {
+            <div class="overview-row">
+              <strong>{{ subject.subjectName }}</strong>
+
+              <span class="recent-grade-values">
+                @for (grade of subject.grades; track grade.id; let last = $last) {
+                  <span>{{ grade.value }}{{ last ? '' : ',' }}</span>
+                }
+              </span>
+            </div>
+          } @empty {
+            <p>Brak ocen.</p>
+          }
+        }
+      </a>
+    </div>
+  </section>
+</main>

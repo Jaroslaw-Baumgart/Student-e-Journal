@@ -1,0 +1,29 @@
+<main class="classes-page">
+  <section class="classes-layout" aria-labelledby="classes-title">
+    <h1 id="classes-title">Klasy</h1>
+
+    @let classesState = teacherClasses();
+
+    @if (classesState.status === 'loading') {
+      <p class="state-message" role="status">Ładowanie klas...</p>
+    } @else if (classesState.status === 'error') {
+      <p class="state-message state-error" role="alert">Nie udało się pobrać klas.</p>
+    } @else {
+      <div class="classes-grid">
+        @for (group of classGroups(); track group.year) {
+          <div class="class-column">
+            @for (assignment of group.assignments; track assignment.id) {
+              <article class="class-card">
+                <h2>{{ assignment.schoolClass.name }}</h2>
+                <p class="subject">{{ assignment.subject.name }}</p>
+                <p class="student-count">Liczba uczniów: {{ assignment.studentCount }}</p>
+              </article>
+            }
+          </div>
+        } @empty {
+          <p class="empty-state">Brak przypisanych klas.</p>
+        }
+      </div>
+    }
+  </section>
+</main>

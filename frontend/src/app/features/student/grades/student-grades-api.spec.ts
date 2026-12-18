@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { GradesApi } from './grades-api';
+import { GradesApi } from './student-grades-api';
 
 describe('GradesApi', () => {
   it('pobiera oceny z API', () => {

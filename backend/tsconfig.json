@@ -1,6 +1,6 @@
 {
   // Visit https://aka.ms/tsconfig to read more about this file
-  "exclude": ["dist", "src/**/*.test.ts", "src/**/*.spec.ts"],
+  "exclude": ["dist", "integration", "src/**/*.test.ts", "src/**/*.spec.ts"],
   "compilerOptions": {
     // File Layout
     "rootDir": "./src",

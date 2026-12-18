@@ -369,6 +369,78 @@ app.get("/api/teacher/timetable", async (req, res) => {
   }
 });
 
+app.get("/api/teacher/classes", async (req, res) => {
+  if (!req.session.userId) {
+    return res.status(401).json({ message: "Brak sesji" });
+  }
+
+  try {
+    const user = await User.findByPk(req.session.userId);
+
+    if (!user) {
+      return res.status(401).json({ message: "Nie znaleziono użytkownika" });
+    }
+
+    if (user.role !== "teacher") {
+      return res.status(403).json({ message: "Brak dostępu" });
+    }
+
+    const assignments = await ClassSubject.findAll({
+      where: { teacher_id: user.id },
+      include: [
+        {
+          model: SchoolClass,
+          as: "schoolClass",
+          attributes: ["id", "name"],
+        },
+        {
+          model: Subject,
+          as: "subject",
+          attributes: ["id", "name"],
+        },
+      ],
+    });
+
+    const classIds = [...new Set(assignments.map((item) => item.class_id))];
+
+    const counts = await Promise.all(
+      classIds.map(async (classId) => {
+        const count = await User.count({
+          where: { class_id: classId, role: "student" },
+        });
+
+        return [classId, count] as const;
+      }),
+    );
+
+    const studentCounts = new Map(counts);
+
+    const result = assignments.map((assignment) => {
+      if (!assignment.schoolClass || !assignment.subject) {
+        throw new Error("Nie dołączono klasy lub przedmiotu do prowadzenia");
+      }
+
+      return {
+        id: assignment.id,
+        schoolClass: {
+          id: assignment.schoolClass.id,
+          name: assignment.schoolClass.name,
+        },
+        subject: {
+          id: assignment.subject.id,
+          name: assignment.subject.name,
+        },
+        studentCount: studentCounts.get(assignment.class_id) ?? 0,
+      };
+    });
+
+    return res.json(result);
+  } catch (error) {
+    console.error("Nie udało się pobrać klas:", error);
+    return res.status(500).json({ message: "Błąd serwera" });
+  }
+});
+
 app.post("/auth/logout", (req, res) => {
   req.session.destroy((error) => {
     if (error) {

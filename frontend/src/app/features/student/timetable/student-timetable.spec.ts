@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { Subject, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
-import { Timetable } from './timetable';
-import { TimetableApi, type TimetableEntry } from './timetable-api';
+import { Timetable } from './student-timetable';
+import { TimetableApi, type TimetableEntry } from './student-timetable-api';
 
 describe('Timetable', () => {
   let api: { getTimetable: ReturnType<typeof vi.fn> };
@@ -37,13 +37,12 @@ describe('Timetable', () => {
     fixture.detectChanges();
 
     const rows = element.querySelectorAll('tbody tr');
-    expect(rows).toHaveLength(8);
-    expect(rows[0].querySelector('th')?.textContent).toContain('07:05–07:50');
+    expect(rows).toHaveLength(2);
+    expect(rows[0].querySelector('th')?.textContent).toContain('07:05 - 07:50');
     expect(rows[0].querySelectorAll('td')[0].textContent).toContain('Matematyka');
     expect(rows[0].querySelectorAll('td')[1].textContent?.trim()).toBe('');
-    expect(rows[1].querySelector('th')?.textContent).toContain('08:00–08:45');
+    expect(rows[1].querySelector('th')?.textContent).toContain('08:00 - 08:45');
     expect(rows[1].querySelectorAll('td')[2].textContent).toContain('Fizyka');
-    expect(rows[2].querySelector('th')?.textContent).toContain('—');
   });
 
   it('pokazuje lekcje późniejsze niż ósma i zachowuje wcześniejsze wiersze', () => {
@@ -56,6 +55,7 @@ describe('Timetable', () => {
     expect(rows).toHaveLength(10);
     expect(rows[9].querySelectorAll('td')[1].textContent).toContain('Muzyka');
     expect(rows[8].querySelectorAll('td')[1].textContent?.trim()).toBe('');
+    expect(rows[8].querySelector('th')?.textContent).toContain('14:40 - 15:25');
   });
 
   it('wyświetla i zmienia szczegóły wybranej lekcji', () => {
@@ -75,7 +75,7 @@ describe('Timetable', () => {
     expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
     expect(details.textContent).toContain('Matematyka');
     expect(details.textContent).toContain('Poniedziałek');
-    expect(details.textContent).toContain('07:05–07:50');
+    expect(details.textContent).toContain('07:05 - 07:50');
     expect(details.textContent).toContain('Anna Nowak');
     expect(details.textContent).toContain('101 (przykładowa)');
 

@@ -3,10 +3,10 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
-import { GradesApi, type Grade, type SubjectGrades } from '../grades/grades-api';
+import { GradesApi, type Grade, type SubjectGrades } from '../grades/student-grades-api';
 import { StudentLayout } from '../layout/student-layout';
-import { TimetableApi, type TimetableEntry } from '../timetable/timetable-api';
-import { Dashboard } from './dashboard';
+import { TimetableApi, type TimetableEntry } from '../timetable/student-timetable-api';
+import { Dashboard } from './student-dashboard';
 
 describe('Dashboard', () => {
   let api: { getGrades: ReturnType<typeof vi.fn> };

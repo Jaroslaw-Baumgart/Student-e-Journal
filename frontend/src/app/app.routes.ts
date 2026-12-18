@@ -1,11 +1,13 @@
 import { Routes } from '@angular/router';
 import { Login } from './features/auth/login/login';
 import { StudentLayout } from './features/student/layout/student-layout';
-import { Dashboard } from './features/student/dashboard/dashboard';
-import { Grades } from './features/student/grades/grades';
-import { Timetable } from './features/student/timetable/timetable';
-import { TeacherDashboard } from './features/teacher/dashboard/teacher-dashboard/teacher-dashboard';
+import { Dashboard } from './features/student/dashboard/student-dashboard';
+import { Grades } from './features/student/grades/student-grades';
+import { Timetable } from './features/student/timetable/student-timetable';
+import { TeacherDashboard } from './features/teacher/dashboard/teacher-dashboard';
 import { TeacherLayout } from './features/teacher/layout/teacher-layout';
+import { TeacherTimetable } from './features/teacher/timetable/teacher-timetable';
+import { TeacherClasses } from './features/teacher/classes/teacher-classes';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -23,6 +25,10 @@ export const routes: Routes = [
   {
     path: 'teacher',
     component: TeacherLayout,
-    children: [{ path: '', component: TeacherDashboard }],
+    children: [
+      { path: '', component: TeacherDashboard },
+      { path: 'timetable', component: TeacherTimetable },
+      { path: 'classes', component: TeacherClasses },
+    ],
   },
 ];

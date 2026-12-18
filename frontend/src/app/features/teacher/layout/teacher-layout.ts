@@ -15,7 +15,7 @@ export class TeacherLayout implements OnInit {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
 
-  protected readonly state = signal<TeacherLayoutState>({ status: 'loading' });
+  readonly state = signal<TeacherLayoutState>({ status: 'loading' });
 
   ngOnInit() {
     this.auth.getCurrentUser().subscribe({
