@@ -429,6 +429,75 @@ describe("GET /api/student/timetable", () => {
   });
 });
 
+describe('GET /api/teacher/assignments/:id/students', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  async function loginAs(role: 'student' | 'teacher') {
+    vi.spyOn(User, 'findOne').mockResolvedValue({ id: 2, password_hash: 'hash' } as User);
+    vi.spyOn(bcrypt, 'compare').mockImplementation(async () => true);
+    vi.spyOn(User, 'findByPk').mockResolvedValue({ id: 2, role } as User);
+    const agent = request.agent(app);
+    expect((await agent.post('/auth/login').send({ email: 'demo@example.com', password: 'Demo123!' })).status).toBe(200);
+    return agent;
+  }
+
+  it('odrzuca żądanie bez sesji', async () => {
+    expect((await request(app).get('/api/teacher/assignments/1/students')).status).toBe(401);
+  });
+
+  it('odrzuca ucznia', async () => {
+    const agent = await loginAs('student');
+    const find = vi.spyOn(ClassSubject, 'findByPk');
+    expect((await agent.get('/api/teacher/assignments/1/students')).status).toBe(403);
+    expect(find).not.toHaveBeenCalled();
+  });
+
+  it('odrzuca nieprawidłowe identyfikatory przed zapytaniem o prowadzenie', async () => {
+    const agent = await loginAs('teacher');
+    const find = vi.spyOn(ClassSubject, 'findByPk');
+    for (const id of ['abc', '0', '-1', '1.5', '1e2', '9007199254740992']) {
+      expect((await agent.get(`/api/teacher/assignments/${id}/students`)).status).toBe(400);
+    }
+    expect(find).not.toHaveBeenCalled();
+  });
+
+  it('zwraca 404 dla nieistniejącego prowadzenia', async () => {
+    const agent = await loginAs('teacher');
+    vi.spyOn(ClassSubject, 'findByPk').mockResolvedValue(null);
+    expect((await agent.get('/api/teacher/assignments/1/students')).status).toBe(404);
+  });
+
+  it('nie pobiera uczniów cudzego prowadzenia', async () => {
+    const agent = await loginAs('teacher');
+    vi.spyOn(ClassSubject, 'findByPk').mockResolvedValue({ teacher_id: 3, class_id: 7 } as ClassSubject);
+    const findStudents = vi.spyOn(User, 'findAll');
+    expect((await agent.get('/api/teacher/assignments/1/students')).status).toBe(403);
+    expect(findStudents).not.toHaveBeenCalled();
+  });
+
+  it('zwraca uczniów własnej klasy i dopuszcza pustą listę', async () => {
+    const agent = await loginAs('teacher');
+    vi.spyOn(ClassSubject, 'findByPk').mockResolvedValue({ teacher_id: 2, class_id: 7 } as ClassSubject);
+    const findStudents = vi.spyOn(User, 'findAll').mockResolvedValueOnce([
+      { id: 4, name: 'Jan', surname: 'Nowak', grades: [{ id: 8, value: 4 }, { id: 9, value: 5 }] } as User,
+      { id: 5, name: 'Anna', surname: 'Nowak', grades: [] } as unknown as User,
+    ]).mockResolvedValueOnce([]);
+    const response = await agent.get('/api/teacher/assignments/1/students');
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([
+      { id: 4, name: 'Jan', surname: 'Nowak', grades: [{ id: 8, value: 4 }, { id: 9, value: 5 }], average: 4.5 },
+      { id: 5, name: 'Anna', surname: 'Nowak', grades: [], average: null },
+    ]);
+    expect(findStudents).toHaveBeenCalledWith(expect.objectContaining({
+      where: { class_id: 7, role: 'student' }, attributes: ['id', 'name', 'surname'],
+      include: expect.arrayContaining([expect.objectContaining({ model: Grade, as: 'grades', where: { class_subject_id: 1 }, required: false })]),
+    }));
+    const empty = await agent.get('/api/teacher/assignments/1/students');
+    expect(empty.status).toBe(200);
+    expect(empty.body).toEqual([]);
+  });
+});
+
 describe("GET /api/teacher/classes", () => {
   afterEach(() => vi.restoreAllMocks());
 

@@ -3,9 +3,11 @@ import {
   type InferAttributes,
   type InferCreationAttributes,
   type CreationOptional,
+  type NonAttribute,
 } from "sequelize";
 import { DataTypes } from "sequelize";
 import sequelize from "../sequelize";
+import type Grade from "./grade";
 
 type UserRole = "student" | "teacher";
 
@@ -17,6 +19,7 @@ class User extends Model<InferAttributes<User>, InferCreationAttributes<User>> {
   declare password_hash: string;
   declare role: UserRole;
   declare class_id: number | null;
+  declare grades?: NonAttribute<Grade[]>;
 }
 
 User.init(

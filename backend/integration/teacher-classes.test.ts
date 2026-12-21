@@ -18,7 +18,8 @@ describe('Klasy nauczyciela — integracja z bazą', () => {
   let SchoolClass: typeof import('../src/database/models/school-class').default;
   let Subject: typeof import('../src/database/models/subject').default;
   let ClassSubject: typeof import('../src/database/models/class-subject').default;
-  const ids = { users: [] as number[], classes: [] as number[], subjects: [] as number[], assignments: [] as number[] };
+  let Grade: typeof import('../src/database/models/grade').default;
+  const ids = { users: [] as number[], classes: [] as number[], subjects: [] as number[], assignments: [] as number[], grades: [] as number[] };
 
   beforeAll(async () => {
     if (!['localhost', '127.0.0.1', '::1'].includes(process.env.DB_HOST ?? '')) {
@@ -30,6 +31,7 @@ describe('Klasy nauczyciela — integracja z bazą', () => {
     ({ default: SchoolClass } = await import('../src/database/models/school-class'));
     ({ default: Subject } = await import('../src/database/models/subject'));
     ({ default: ClassSubject } = await import('../src/database/models/class-subject'));
+    ({ default: Grade } = await import('../src/database/models/grade'));
     await sequelize.authenticate();
     const hash = await bcrypt.hash(password, 4);
     for (const [index, email] of emails.entries()) {
@@ -56,11 +58,20 @@ describe('Klasy nauczyciela — integracja z bazą', () => {
       const item = await ClassSubject.create({ class_id: classId!, subject_id: subjectId!, teacher_id: teacherId! });
       ids.assignments.push(item.id);
     }
+    for (const [assignmentId, authorId, value] of [
+      [ids.assignments[0]!, ids.users[0]!, 4],
+      [ids.assignments[0]!, ids.users[1]!, 5],
+      [ids.assignments[1]!, ids.users[0]!, 1],
+    ]) {
+      const grade = await Grade.create({ student_id: ids.users[3]!, class_subject_id: assignmentId!, author_id: authorId!, value: value!, description: 'test' });
+      ids.grades.push(grade.id);
+    }
   });
 
   afterAll(async () => {
     if (!sequelize) return;
     try {
+      if (ids.grades.length) await Grade.destroy({ where: { id: ids.grades } });
       if (ids.assignments.length) await ClassSubject.destroy({ where: { id: ids.assignments } });
       if (ids.users.length) await User.destroy({ where: { id: ids.users } });
       if (ids.subjects.length) await Subject.destroy({ where: { id: ids.subjects } });
@@ -89,6 +100,33 @@ describe('Klasy nauczyciela — integracja z bazą', () => {
 
   it('zwraca pustą listę nauczycielowi bez przydziałów', async () => {
     const response = await classesFor(emails[2]!);
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([]);
+  });
+
+  it('zwraca tylko uczniów własnego prowadzenia i nie ujawnia danych kont', async () => {
+    const agent = request.agent(app);
+    expect((await agent.post('/auth/login').send({ email: emails[0], password })).status).toBe(200);
+    const response = await agent.get(`/api/teacher/assignments/${ids.assignments[0]}/students`);
+    expect(response.status).toBe(200);
+    expect(response.body).toHaveLength(2);
+    expect(response.body).toEqual(expect.arrayContaining([
+      { id: ids.users[3], name: 'Test', surname: 'Student0', average: 4.5, grades: expect.arrayContaining([
+        expect.objectContaining({ id: ids.grades[0], value: 4, author_id: ids.users[0], description: 'test', date: expect.any(String) }),
+        expect.objectContaining({ id: ids.grades[1], value: 5, author_id: ids.users[1], description: 'test', date: expect.any(String) }),
+      ]) },
+      { id: ids.users[4], name: 'Test', surname: 'Student1', grades: [], average: null },
+    ]));
+    const gradedStudent = response.body.find((student: { id: number }) => student.id === ids.users[3]);
+    expect(gradedStudent.grades).toHaveLength(2);
+    expect(gradedStudent.grades.map((grade: { id: number }) => grade.id)).not.toContain(ids.grades[2]);
+    expect((await agent.get(`/api/teacher/assignments/${ids.assignments[2]}/students`)).status).toBe(403);
+  });
+
+  it('zwraca pustą listę uczniów w pustej klasie', async () => {
+    const agent = request.agent(app);
+    expect((await agent.post('/auth/login').send({ email: emails[1], password })).status).toBe(200);
+    const response = await agent.get(`/api/teacher/assignments/${ids.assignments[2]}/students`);
     expect(response.status).toBe(200);
     expect(response.body).toEqual([]);
   });

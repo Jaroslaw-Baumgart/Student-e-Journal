@@ -441,6 +441,84 @@ app.get("/api/teacher/classes", async (req, res) => {
   }
 });
 
+app.get("/api/teacher/assignments/:id/students", async (req, res) => {
+  if (!req.session.userId) {
+    return res.status(401).json({ message: "Brak sesji" });
+  }
+
+  try {
+    const user = await User.findByPk(req.session.userId);
+
+    if (!user) {
+      return res.status(401).json({ message: "Nie znaleziono użytkownika" });
+    }
+
+    if (user.role !== "teacher") {
+      return res.status(403).json({ message: "Brak dostępu" });
+    }
+
+    const paramId = Number(req.params.id);
+
+    if (
+      !/^\d+$/.test(req.params.id) ||
+      !Number.isSafeInteger(paramId) ||
+      paramId <= 0
+    ) {
+      return res.status(400).json({ message: "Nieprawidłowe ID przypisania" });
+    }
+
+    const assignment = await ClassSubject.findByPk(paramId);
+
+    if (!assignment) {
+      return res.status(404).json({ message: "Nie znaleziono przypisania" });
+    }
+
+    if (assignment.teacher_id !== user.id) {
+      return res.status(403).json({ message: "Brak dostępu" });
+    }
+
+    const students = await User.findAll({
+      where: { class_id: assignment.class_id, role: "student" },
+      attributes: ["id", "name", "surname"],
+      include: [
+        {
+          model: Grade,
+          as: "grades",
+          where: { class_subject_id: paramId },
+          required: false,
+          attributes: ["id", "value", "description", "date", "author_id"],
+        },
+      ],
+    });
+
+    const result = students.map((student) => {
+      const grades = student.grades;
+
+      if (grades === undefined) {
+        throw new Error("Nie dołączono ocen ucznia");
+      }
+
+      const average =
+        grades.length > 0
+          ? grades.reduce((sum, grade) => sum + grade.value, 0) / grades.length
+          : null;
+
+      return {
+        id: student.id,
+        name: student.name,
+        surname: student.surname,
+        grades,
+        average,
+      };
+    });
+
+    return res.json(result);
+  } catch (error) {
+    console.error("Nie udało się pobrać uczniów:", error);
+    return res.status(500).json({ message: "Błąd serwera" });
+  }
+});
+
 app.post("/auth/logout", (req, res) => {
   req.session.destroy((error) => {
     if (error) {
