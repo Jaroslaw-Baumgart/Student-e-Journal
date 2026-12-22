@@ -279,11 +279,20 @@ router.post(
 
       const { studentId, value, description } = req.body;
 
-      if (typeof studentId !== "number" || !Number.isSafeInteger(studentId) || studentId <= 0) {
+      if (
+        typeof studentId !== "number" ||
+        !Number.isSafeInteger(studentId) ||
+        studentId <= 0
+      ) {
         return res.status(400).json({ message: "Nieprawidłowe ID ucznia" });
       }
 
-      if (typeof value !== "number" || !Number.isInteger(value) || value < 1 || value > 6) {
+      if (
+        typeof value !== "number" ||
+        !Number.isInteger(value) ||
+        value < 1 ||
+        value > 6
+      ) {
         return res.status(400).json({ message: "Nieprawidłowa wartość oceny" });
       }
 
@@ -331,6 +340,165 @@ router.post(
       });
     } catch (error) {
       console.error("Nie udało się zapisać ocen:", error);
+      return res.status(500).json({ message: "Błąd serwera" });
+    }
+  },
+);
+
+router.patch(
+  "/grades/:id",
+  authenticate,
+  requireRole("teacher"),
+  async (req, res) => {
+    if (!req.user) {
+      return res.status(401).json({ message: "Brak sesji" });
+    }
+
+    try {
+      const rawId = req.params.id;
+
+      if (typeof rawId !== "string" || !/^\d+$/.test(rawId)) {
+        return res.status(400).json({ message: "Nieprawidłowe ID oceny" });
+      }
+
+      const gradeId = Number(rawId);
+
+      if (!Number.isSafeInteger(gradeId) || gradeId <= 0) {
+        return res.status(400).json({ message: "Nieprawidłowe ID oceny" });
+      }
+
+      const grade = await Grade.findByPk(gradeId);
+
+      if (!grade) {
+        return res.status(404).json({ message: "Nie znaleziono oceny" });
+      }
+
+      if (grade.author_id !== req.user.id) {
+        return res
+          .status(403)
+          .json({ message: "Brak uprawnień do edycji tej oceny" });
+      }
+
+      const assignment = await ClassSubject.findByPk(grade.class_subject_id);
+
+      if (!assignment) {
+        return res
+          .status(404)
+          .json({ message: "Nie znaleziono przedmiotu w klasie" });
+      }
+
+      if (assignment.teacher_id !== req.user.id) {
+        return res.status(403).json({
+          message: "Brak uprawnień do edycji oceny w tym przedmiocie",
+        });
+      }
+
+      if (
+        req.body === null ||
+        typeof req.body !== "object" ||
+        Array.isArray(req.body) ||
+        (req.body.value === undefined && req.body.description === undefined)
+      ) {
+        return res.status(400).json({ message: "Nieprawidłowe dane" });
+      }
+
+      const { value, description } = req.body;
+
+      if (value !== undefined) {
+        if (
+          typeof value !== "number" ||
+          !Number.isInteger(value) ||
+          value < 1 ||
+          value > 6
+        ) {
+          return res
+            .status(400)
+            .json({ message: "Nieprawidłowa wartość oceny" });
+        }
+        grade.value = value;
+      }
+
+      if (description !== undefined) {
+        if (
+          description !== null &&
+          (typeof description !== "string" ||
+            description.trim().length === 0 ||
+            description.length > 255)
+        ) {
+          return res.status(400).json({ message: "Nieprawidłowy opis oceny" });
+        }
+        grade.description = description ?? null;
+      }
+
+      await grade.save();
+
+      return res.json({
+        id: grade.id,
+        value: grade.value,
+        description: grade.description,
+        date: grade.date,
+        author_id: grade.author_id,
+      });
+    } catch (error) {
+      console.error("Nie udało się zaktualizować oceny:", error);
+      return res.status(500).json({ message: "Błąd serwera" });
+    }
+  },
+);
+
+router.delete(
+  "/grades/:id",
+  authenticate,
+  requireRole("teacher"),
+  async (req, res) => {
+    if (!req.user) {
+      return res.status(401).json({ message: "Brak sesji" });
+    }
+
+    try {
+      const rawId = req.params.id;
+
+      if (typeof rawId !== "string" || !/^\d+$/.test(rawId)) {
+        return res.status(400).json({ message: "Nieprawidłowe ID oceny" });
+      }
+
+      const gradeId = Number(rawId);
+
+      if (!Number.isSafeInteger(gradeId) || gradeId <= 0) {
+        return res.status(400).json({ message: "Nieprawidłowe ID oceny" });
+      }
+
+      const grade = await Grade.findByPk(gradeId);
+
+      if (!grade) {
+        return res.status(404).json({ message: "Nie znaleziono oceny" });
+      }
+
+      if (grade.author_id !== req.user.id) {
+        return res
+          .status(403)
+          .json({ message: "Brak uprawnień do usunięcia tej oceny" });
+      }
+
+      const assignment = await ClassSubject.findByPk(grade.class_subject_id);
+
+      if (!assignment) {
+        return res
+          .status(404)
+          .json({ message: "Nie znaleziono przedmiotu w klasie" });
+      }
+
+      if (assignment.teacher_id !== req.user.id) {
+        return res.status(403).json({
+          message: "Brak uprawnień do usunięcia oceny w tym przedmiocie",
+        });
+      }
+
+      await grade.destroy();
+
+      return res.status(204).end();
+    } catch (error) {
+      console.error("Nie udało się usunąć oceny:", error);
       return res.status(500).json({ message: "Błąd serwera" });
     }
   },

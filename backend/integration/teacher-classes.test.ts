@@ -152,4 +152,35 @@ describe('Klasy nauczyciela — integracja z bazą', () => {
     expect(saved?.class_subject_id).toBe(ids.assignments[0]);
     expect(saved?.author_id).toBe(ids.users[0]);
   });
+
+  it('edytuje i usuwa tylko własne oceny z aktualnie prowadzonego przedmiotu', async () => {
+    const agent = request.agent(app);
+    expect((await agent.post('/auth/login').send({ email: emails[0], password })).status).toBe(200);
+    const ownId = ids.grades[0]!;
+    const otherAuthorId = ids.grades[1]!;
+    const lostAssignmentId = ids.assignments[1]!;
+    const lostGradeId = ids.grades[2]!;
+
+    expect((await agent.patch(`/api/teacher/grades/${otherAuthorId}`).send({ value: 2 })).status).toBe(403);
+    expect((await agent.delete(`/api/teacher/grades/${otherAuthorId}`)).status).toBe(403);
+    expect((await Grade.findByPk(otherAuthorId))?.value).toBe(5);
+
+    await ClassSubject.update({ teacher_id: ids.users[1]! }, { where: { id: lostAssignmentId } });
+    try {
+      expect((await agent.patch(`/api/teacher/grades/${lostGradeId}`).send({ value: 2 })).status).toBe(403);
+      expect((await agent.delete(`/api/teacher/grades/${lostGradeId}`)).status).toBe(403);
+      expect((await Grade.findByPk(lostGradeId))?.value).toBe(1);
+    } finally {
+      await ClassSubject.update({ teacher_id: ids.users[0]! }, { where: { id: lostAssignmentId } });
+    }
+
+    expect((await agent.patch(`/api/teacher/grades/${ownId}`).send({ value: 5 })).status).toBe(200);
+    expect((await Grade.findByPk(ownId))?.value).toBe(5);
+    expect((await agent.patch(`/api/teacher/grades/${ownId}`).send({ description: null })).status).toBe(200);
+    const changed = await Grade.findByPk(ownId);
+    expect(changed?.description).toBeNull();
+    expect(changed?.author_id).toBe(ids.users[0]);
+    expect((await agent.delete(`/api/teacher/grades/${ownId}`)).status).toBe(204);
+    expect(await Grade.findByPk(ownId)).toBeNull();
+  });
 });
