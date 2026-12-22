@@ -130,4 +130,26 @@ describe('Klasy nauczyciela — integracja z bazą', () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual([]);
   });
+
+  it('wystawia ocenę tylko uczniowi swojej klasy i zapisuje autora z sesji', async () => {
+    const agent = request.agent(app);
+    expect((await agent.post('/auth/login').send({ email: emails[0], password })).status).toBe(200);
+    const outsider = await User.create({ name: 'Test', surname: 'OtherClass', email: `outside-${suffix}@example.com`, password_hash: await bcrypt.hash(password, 4), role: 'student', class_id: ids.classes[1]! });
+    ids.users.push(outsider.id);
+    const before = await Grade.count({ where: { student_id: outsider.id } });
+    expect((await agent.post(`/api/teacher/assignments/${ids.assignments[0]}/grades`).send({ studentId: outsider.id, value: 5 })).status).toBe(400);
+    expect((await agent.post(`/api/teacher/assignments/${ids.assignments[2]}/grades`).send({ studentId: outsider.id, value: 5 })).status).toBe(403);
+    expect(await Grade.count({ where: { student_id: outsider.id } })).toBe(before);
+
+    const response = await agent.post(`/api/teacher/assignments/${ids.assignments[0]}/grades`)
+      .send({ studentId: ids.users[3], value: 6, author_id: ids.users[1] });
+    if (response.status === 201) ids.grades.push(response.body.id);
+    expect(response.status).toBe(201);
+    expect(response.body).toEqual(expect.objectContaining({ value: 6, description: null, author_id: ids.users[0] }));
+    const saved = await Grade.findByPk(response.body.id);
+    expect(saved).not.toBeNull();
+    expect(saved?.student_id).toBe(ids.users[3]);
+    expect(saved?.class_subject_id).toBe(ids.assignments[0]);
+    expect(saved?.author_id).toBe(ids.users[0]);
+  });
 });

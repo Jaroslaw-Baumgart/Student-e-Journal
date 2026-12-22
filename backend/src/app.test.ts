@@ -154,6 +154,11 @@ describe("POST /auth/logout", () => {
     vi.restoreAllMocks();
   });
 
+  it("zwraca 204 również bez aktywnej sesji", async () => {
+    const response = await request(app).post("/auth/logout");
+    expect(response.status).toBe(204);
+  });
+
   it("kończy sesję zalogowanego użytkownika", async () => {
     const user = {
       id: 1,
